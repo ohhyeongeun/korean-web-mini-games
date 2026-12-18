@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>반딧불 정원</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 고요한 여름밤, 장난스럽지만 차분한 아케이드
+   IDEA: 밤 정원을 담은 유리병 — 게임판은 병 속 풍경
+   PICTURE: 어둠 속 반딧불 하나의 빛이 세상을 드러냄, 거미가 실을 타고 내려옴
+   COLOUR and TYPE: 깊은 쪽빛 밤 + 풀빛 + 반딧불 노랑 한 가지 강조 / Jua 제목, Gowun Dodum 본문
+   LAYOUT: 작은 제목, 그 아래 게임판이 화면 대부분, 아래 HUD 한 줄 */
+:root{color-scheme:light dark;--bg:light-dark(#dfe6f0,#0a0f1f);--ink:light-dark(#141a2b,#e9eef8);--soft:light-dark(#4a5470,#9aa6c2);--glow:#ffd84a;--jar:light-dark(#b9c6da,#1b2440)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,12px)}
+h1{font:400 clamp(32px,5vw,46px)/1.05 Jua,sans-serif;margin:0 0 4px;text-wrap:balance}
+.sub{margin:0 0 16px;color:var(--soft)}
+.jar{position:relative;border-radius:22px;padding:10px;background:var(--jar);box-shadow:0 18px 40px -18px #000a,inset 0 2px 0 #fff3}
+.stage{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#070b18;touch-action:none;cursor:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(circle at 50% 45%,#0a1230cc,#050812ee);color:#eef2ff;cursor:default}
+.ov[hidden]{display:none}
+.ov h2{font:400 clamp(28px,4.4vw,44px)/1.05 Jua,sans-serif;margin:0 0 8px;color:var(--glow)}
+.ov p{margin:0 auto 16px;max-width:34em;color:#c7cfe6}
+.btn{font:400 20px Jua,sans-serif;min-height:48px;padding:8px 28px;border:0;border-radius:999px;background:var(--glow);color:#1d1600;cursor:pointer;box-shadow:0 0 24px #ffd84a66}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hud{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin-top:14px}
+.stat{display:flex;gap:8px;align-items:baseline}
+.stat b{font:400 28px Jua,sans-serif;font-variant-numeric:tabular-nums}
+.stat span{color:var(--soft);font-size:14px}
+.meter{flex:1 1 200px;display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:14px;border-radius:99px;background:light-dark(#c4cddd,#1d2541);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff9b3d,var(--glow));transition:width .15s}
+.lives{font:400 24px Jua,sans-serif;color:var(--glow);letter-spacing:4px;white-space:nowrap}
+.help{margin-top:14px;color:var(--soft);font-size:14px}
+kbd{font:inherit;padding:1px 6px;border-radius:6px;background:light-dark(#c4cddd,#1d2541)}
+@media(max-width:600px){.stat b{font-size:22px}.hud{gap:8px 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>반딧불 정원</h1>
+  <p class="sub">빛이 꺼지기 전에 꽃가루를 모으세요. 어둠 속 거미를 조심!</p>
+  <div class="jar">
+    <div class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <div class="ov" id="ov">
+        <div>
+          <h2 id="ovT">반딧불 정원</h2>
+          <p id="ovP">마우스나 손가락, 또는 방향키로 반딧불을 움직이세요. 빛 게이지는 계속 줄어들고, 꽃가루를 먹으면 다시 차오릅니다. 빛이 약할수록 주변이 잘 보이지 않아요.</p>
+          <button class="btn" id="go">시작하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hud">
+    <div class="stat"><span>점수</span><b id="sc">0</b></div>
+    <div class="stat"><span>최고</span><b id="hi">0</b></div>
+    <div class="meter"><span style="color:var(--soft);font-size:14px">빛</span><div class="bar"><i id="gl"></i></div></div>
+    <div class="lives" id="lv">●●●</div>
+  </div>
+  <p class="help"><kbd>방향키</kbd>/<kbd>WASD</kbd> 이동 · <kbd>P</kbd> 또는 <kbd>Esc</kbd> 일시정지 · 꽃가루를 연달아 먹으면 콤보 보너스</p>
+</div>
+<script>
+{
+const W=800,H=500;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const stage=document.getElementById('stage');
+const dark=document.createElement('canvas'),dctx=dark.getContext('2d');
+const $=id=>document.getElementById(id);
+const ov=$('ov'),ovT=$('ovT'),ovP=$('ovP'),go=$('go');
+let scale=1,dpr=1;
+function resize(){
+  dpr=Math.min(window.devicePixelRatio||1,2);
+  const r=stage.getBoundingClientRect();
+  scale=r.width/W;
+  cv.width=dark.width=Math.round(r.width*dpr);cv.height=dark.height=Math.round(r.height*dpr);
+}
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+
+let best=0;try{best=+localStorage.getItem('firefly-best')||0}catch(e){}
+$('hi').textContent=best;
+
+// 배경 요소 (한 번 생성)
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const stars=Array.from({length:70},()=>({x:rnd(0,W),y:rnd(0,H*.55),r:rnd(.4,1.4),t:rnd(0,6)}));
+const grass=Array.from({length:90},(_,i)=>({x:i*9+rnd(-4,4),h:rnd(30,80),c:rnd(-6,6)}));
+const flowers=Array.from({length:7},(_,i)=>({x:60+i*112+rnd(-20,20),h:rnd(60,120),hue:[330,50,280,20,200,340,45][i]}));
+
+let st,fly,pollen,spiders,parts,keys={},pointer=null,running=false,paused=false,last=0;
+function reset(){
+  st={score:0,glow:100,lives:3,time:0,inv:0,combo:0,comboT:0,spawn:2.5};
+  fly={x:W/2,y:H/2,vx:0,vy:0,wing:0,trail:[]};
+  pollen=[];spiders=[];parts=[];
+  for(let i=0;i<3;i++)addPollen();
+  hud();
+}
+function addPollen(){pollen.push({x:rnd(40,W-40),y:rnd(50,H-90),t:rnd(0,6),r:7})}
+function addSpider(){
+  const x=rnd(40,W-40);
+  spiders.push({x,y:-20,ty:rnd(H*.3,H-100),sp:rnd(50,90)+st.time*1.2,phase:'down',wait:rnd(1.5,3),leg:0,sz:rnd(11,16)});
+}
+function burst(x,y,col,n){for(let i=0;i<n;i++){const a=rnd(0,6.28),s=rnd(30,140);parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.4,.9),max:.9,col})}}
+
+function hud(){
+  $('sc').textContent=st.score;
+  $('gl').style.width=Math.max(0,st.glow)+'%';
+  $('lv').textContent='●'.repeat(st.lives)+'○'.repeat(Math.max(0,3-st.lives));
+}
+
+function update(dt){
+  st.time+=dt;
+  // 이동
+  let ax=0,ay=0;
+  if(keys.ArrowLeft||keys.a)ax-=1;if(keys.ArrowRight||keys.d)ax+=1;
+  if(keys.ArrowUp||keys.w)ay-=1;if(keys.ArrowDown||keys.s)ay+=1;
+  if(ax||ay){const m=Math.hypot(ax,ay);fly.vx+=(ax/m*300-fly.vx)*Math.min(1,dt*8);fly.vy+=(ay/m*300-fly.vy)*Math.min(1,dt*8);pointer=null}
+  else if(pointer){fly.vx=(pointer.x-fly.x)*6;fly.vy=(pointer.y-fly.y)*6;const s=Math.hypot(fly.vx,fly.vy);if(s>380){fly.vx*=380/s;fly.vy*=380/s}}
+  else{fly.vx*=1-Math.min(1,dt*4);fly.vy*=1-Math.min(1,dt*4)}
+  fly.x=Math.max(12,Math.min(W-12,fly.x+fly.vx*dt));
+  fly.y=Math.max(12,Math.min(H-40,fly.y+fly.vy*dt));
+  fly.wing+=dt*40;
+  fly.trail.push({x:fly.x,y:fly.y});if(fly.trail.length>14)fly.trail.shift();
+
+  // 빛 감소
+  st.glow-=dt*(5.5+st.time*.05);
+  if(st.inv>0)st.inv-=dt;
+  if(st.comboT>0){st.comboT-=dt;if(st.comboT<=0)st.combo=0}
+
+  // 꽃가루
+  for(let i=pollen.length-1;i>=0;i--){
+    const p=pollen[i];p.t+=dt;
+    if(Math.hypot(p.x-fly.x,p.y-fly.y)<p.r+12){
+      st.combo++;st.comboT=1.6;
+      const pts=10*Math.min(st.combo,5);
+      st.score+=pts;st.glow=Math.min(100,st.glow+16);
+      burst(p.x,p.y,'#ffe27a',14);
+      parts.push({x:p.x,y:p.y-10,vx:0,vy:-40,life:.9,max:.9,text:'+'+pts});
+      pollen.splice(i,1);addPollen();
+    }
+  }
+  if(pollen.length<3+Math.floor(st.time/40))addPollen();
+
+  // 거미
+  st.spawn-=dt;
+  const gap=Math.max(.9,3-st.time*.03);
+  if(st.spawn<=0){addSpider();st.spawn=gap}
+  for(let i=spiders.length-1;i>=0;i--){
+    const s=spiders[i];s.leg+=dt*10;
+    if(s.phase==='down'){s.y+=s.sp*dt;if(s.y>=s.ty)s.phase='wait'}
+    else if(s.phase==='wait'){s.wait-=dt;s.x+=Math.sin(st.time*2+i)*dt*20;if(s.wait<=0)s.phase='up'}
+    else{s.y-=s.sp*1.3*dt;if(s.y<-30){spiders.splice(i,1);continue}}
+    if(st.inv<=0&&Math.hypot(s.x-fly.x,s.y-fly.y)<s.sz+8){
+      st.lives--;st.inv=1.8;st.combo=0;burst(fly.x,fly.y,'#ff6b6b',20);
+      if(st.lives<=0)return end('거미줄에 걸렸어요');
+    }
+  }
+  if(st.glow<=0){st.glow=0;return end('빛이 꺼졌어요')}
+
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;if(p.life<=0)parts.splice(i,1)}
+  st.score+=0;hud();
+}
+
+function drawWorld(t){
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1434');g.addColorStop(.6,'#142454');g.addColorStop(1,'#0d2a2a');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // 달
+  ctx.fillStyle='#f6f0cf';ctx.beginPath();ctx.arc(680,70,30,0,7);ctx.fill();
+  ctx.fillStyle='#0f1a42';ctx.beginPath();ctx.arc(694,62,27,0,7);ctx.fill();
+  for(const s of stars){ctx.globalAlpha=.4+.4*Math.sin(t*2+s.t);ctx.fillStyle='#fff';ctx.fillRect(s.x,s.y,s.r,s.r)}
+  ctx.globalAlpha=1;
+  // 먼 언덕
+  ctx.fillStyle='#10294a';ctx.beginPath();ctx.moveTo(0,H);
+  for(let x=0;x<=W;x+=40)ctx.lineTo(x,H-120-Math.sin(x/130)*30-Math.sin(x/53)*10);
+  ctx.lineTo(W,H);ctx.fill();
+  // 꽃
+  for(const f of flowers){
+    const sw=Math.sin(t*1.2+f.x)*4,by=H-30;
+    ctx.strokeStyle='#1f5a3c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(f.x,by);ctx.quadraticCurveTo(f.x+sw,by-f.h/2,f.x+sw,by-f.h);ctx.stroke();
+    ctx.fillStyle=`hsl(${f.hue} 70% 62%)`;
+    for(let k=0;k<5;k++){const a=k/5*6.28+t*.2;ctx.beginPath();ctx.ellipse(f.x+sw+Math.cos(a)*8,by-f.h+Math.sin(a)*8,7,4.5,a,0,7);ctx.fill()}
+    ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.arc(f.x+sw,by-f.h,4.5,0,7);ctx.fill();
+  }
+  // 풀
+  ctx.fillStyle='#0e3a2c';ctx.fillRect(0,H-32,W,32);
+  ctx.strokeStyle='#1a6b45';ctx.lineWidth=2.5;
+  for(const g of grass){const sw=Math.sin(t*1.5+g.x*.05)*5;ctx.beginPath();ctx.moveTo(g.x,H);ctx.quadraticCurveTo(g.x+g.c,H-g.h/2,g.x+g.c+sw,H-g.h*.7);ctx.stroke()}
+}
+
+function drawSpider(s){
+  ctx.strokeStyle='#d6dcef88';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(s.x,-10);ctx.lineTo(s.x,s.y-s.sz);ctx.stroke();
+  ctx.strokeStyle='#2a1f33';ctx.lineWidth=2.4;
+  for(let k=0;k<4;k++)for(const d of[-1,1]){
+    const w=Math.sin(s.leg+k)*3,a=(k-1.5)*.45;
+    ctx.beginPath();ctx.moveTo(s.x,s.y);
+    ctx.quadraticCurveTo(s.x+d*s.sz*1.2,s.y-s.sz*.6+a*10,s.x+d*(s.sz*1.7),s.y+a*16+w);ctx.stroke();
+  }
+  ctx.fillStyle='#3a2a46';ctx.beginPath();ctx.ellipse(s.x,s.y,s.sz*.8,s.sz,0,0,7);ctx.fill();
+  ctx.fillStyle='#55406a';ctx.beginPath();ctx.ellipse(s.x-s.sz*.25,s.y-s.sz*.35,s.sz*.25,s.sz*.35,0,0,7);ctx.fill();
+  ctx.fillStyle='#ff4d5e';for(const d of[-1,1]){ctx.beginPath();ctx.arc(s.x+d*4,s.y+s.sz*.55,2.4,0,7);ctx.fill()}
+}
+
+function drawPollen(p){
+  const r=p.r+Math.sin(p.t*4)*1.5;
+  const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r*3);
+  g.addColorStop(0,'#fff6c2');g.addColorStop(.35,'#ffd84acc');g.addColorStop(1,'#ffd84a00');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r*3,0,7);ctx.fill();
+}
+
+function drawFly(t){
+  for(let i=0;i<fly.trail.length;i++){const p=fly.trail[i];ctx.globalAlpha=i/fly.trail.length*.35;ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(p.x,p.y,2+i*.25,0,7);ctx.fill()}
+  ctx.globalAlpha=st&&st.inv>0&&Math.floor(t*12)%2?.35:1;
+  const x=fly.x,y=fly.y,dir=fly.vx<-5?-1:1;
+  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
+  const g=ctx.createRadialGradient(-6,3,0,-6,3,22);g.addColorStop(0,'#fff8c8');g.addColorStop(.4,'#ffd84a99');g.addColorStop(1,'#ffd84a00');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(-6,3,22,0,7);ctx.fill();
+  ctx.fillStyle='#dfe9ffaa';const wy=Math.sin(fly.wing)*4;
+  ctx.beginPath();ctx.ellipse(-1,-7-wy*.5,8,4,-.5,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(3,-6+wy*.5,7,3.5,-.2,0,7);ctx.fill();
+  ctx.fillStyle='#ffe066';ctx.beginPath();ctx.ellipse(-6,3,7,5.5,0,0,7);ctx.fill();
+  ctx.fillStyle='#2b2238';ctx.beginPath();ctx.ellipse(3,0,6,5,0,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(6,-1,2,0,7);ctx.fill();
+  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(6.6,-1,1,0,7);ctx.fill();
+  ctx.strokeStyle='#2b2238';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(6,-4);ctx.quadraticCurveTo(10,-10,13,-9);ctx.stroke();
+  ctx.restore();ctx.globalAlpha=1;
+}
+
+function drawDark(){
+  const k=scale*dpr;
+  dctx.setTransform(1,0,0,1,0,0);dctx.globalCompositeOperation='source-over';
+  dctx.clearRect(0,0,dark.width,dark.height);
+  dctx.fillStyle='rgba(3,5,14,.9)';dctx.fillRect(0,0,dark.width,dark.height);
+  dctx.setTransform(k,0,0,k,0,0);dctx.globalCompositeOperation='destination-out';
+  const hole=(x,y,r,a)=>{const g=dctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.55,`rgba(0,0,0,${a*.7})`);g.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=g;dctx.beginPath();dctx.arc(x,y,r,0,7);dctx.fill()};
+  const g=st?Math.max(0,st.glow):100;
+  hole(fly.x,fly.y,70+g*1.9,1);
+  for(const p of pollen)hole(p.x,p.y,38,.8);
+  hole(680,70,90,.35);
+}
+
+function draw(t){
+  const k=scale*dpr;
+  ctx.setTransform(k,0,0,k,0,0);
+  drawWorld(t);
+  for(const s of spiders)drawSpider(s);
+  for(const p of pollen)drawPollen(p);
+  drawFly(t);
+  ctx.setTransform(1,0,0,1,0,0);drawDark();ctx.drawImage(dark,0,0);
+  ctx.setTransform(k,0,0,k,0,0);
+  for(const p of parts){
+    ctx.globalAlpha=Math.max(0,p.life/p.max);
+    if(p.text){ctx.fillStyle='#ffe27a';ctx.font='20px Jua, sans-serif';ctx.textAlign='center';ctx.fillText(p.text,p.x,p.y)}
+    else{ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,7);ctx.fill()}
+  }
+  ctx.globalAlpha=1;
+  if(st&&st.combo>1&&running){ctx.fillStyle='#ffe27a';ctx.font='22px Jua, sans-serif';ctx.textAlign='left';ctx.fillText('콤보 ×'+Math.min(st.combo,5),16,32)}
+}
+
+function loop(now){
+  const t=now/1000,dt=Math.min(.05,t-(last||t));last=t;
+  if(running&&!paused)update(dt);
+  else{fly.wing+=dt*30;if(!running){fly.x=W/2+Math.cos(t*.8)*120;fly.y=H/2-40+Math.sin(t*1.6)*50;fly.vx=-Math.sin(t*.8)*96}}
+  draw(t);
+  requestAnimationFrame(loop);
+}
+
+function start(){reset();running=true;paused=false;ov.hidden=true;stage.focus?.()}
+function end(msg){
+  running=false;hud();
+  const nb=st.score>best;if(nb){best=st.score;try{localStorage.setItem('firefly-best',best)}catch(e){}$('hi').textContent=best}
+  ovT.textContent=msg;
+  ovP.textContent=`점수 ${st.score}점 · ${Math.floor(st.time)}초 버텼어요`+(nb?' · 새 최고 기록!':'');
+  go.textContent='다시 하기';ov.hidden=false;go.focus();
+}
+function togglePause(){
+  if(!running)return;paused=!paused;
+  if(paused){ovT.textContent='잠시 멈춤';ovP.textContent='반딧불이 숨을 고르는 중이에요.';go.textContent='계속하기';ov.hidden=false;go.focus()}
+  else ov.hidden=true;
+}
+go.addEventListener('click',()=>{if(running&&paused)togglePause();else start()});
+
+addEventListener('keydown',e=>{
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k)&&running)e.preventDefault();
+  if(k==='p'||k==='Escape'){togglePause();return}
+  if((k==='Enter'||k===' ')&&!running&&document.activeElement!==go){e.preventDefault();start();return}
+  keys[k]=true;
+});
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+addEventListener('blur',()=>{keys={};if(running&&!paused)togglePause()});
+
+function toWorld(e){const r=stage.getBoundingClientRect();return{x:(e.clientX-r.left)/scale,y:(e.clientY-r.top)/scale}}
+stage.addEventListener('pointermove',e=>{if(running&&!paused)pointer=toWorld(e)});
+stage.addEventListener('pointerdown',e=>{if(running&&!paused){pointer=toWorld(e);}});
+stage.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')pointer=null});
+
+reset();
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

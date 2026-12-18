@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>갈림길 1866</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a strategy game about a nation's fork in the road, serious but playable
+   IDEA a royal chronicle (실록) plus the six ministries' ledgers: every decree, office and regiment bends the timeline
+   PICTURE an ink-black timeline band, and a map of Joseon with open ports, railways and the pull of each power
+   COLOUR white paper, 먹 ink black band, 단청 red for your path, 청 blue for gains, 황 yellow for warnings; each power its own hue on the map
+   TYPE Gowun Batang display + IBM Plex Sans KR text
+   LAYOUT title row, full-width timeline band, then event/ministry desk beside map and ledgers; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15171a,#ecebe7);--mute:light-dark(#5d626b,#a3a7ae);--line:light-dark(#e2e3e6,#2a2e35);--card:light-dark(#f6f6f4,#1a1d22);--red:light-dark(#c23a2b,#ff6e5c);--blue:light-dark(#1f4fa3,#7ea4ff);--yel:#e0a91b;--band:#15171a;--sea:light-dark(#e8eef3,#182028);--land:light-dark(#ffffff,#2a2f37);--land2:light-dark(#eceae5,#22262c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding-top:22px;padding-bottom:16px}
+h1{font:700 clamp(30px,4.4vw,44px)/1.05 "Gowun Batang",serif;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px;max-width:62ch}
+.kpis{display:flex;gap:22px;flex-wrap:wrap}
+.kpi b{display:block;font:700 28px/1.1 "Gowun Batang",serif;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.band{background:var(--band);color:#ecebe7}
+.fig{position:relative;height:clamp(190px,24vw,260px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#tl text{font:13px "IBM Plex Sans KR",sans-serif;paint-order:stroke;stroke:var(--band);stroke-width:4px}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:32px;padding-top:28px;padding-bottom:48px}
+.yr{font:700 clamp(52px,8vw,76px)/1 "Gowun Batang",serif;color:var(--red);letter-spacing:-.02em}
+.ev h2{font:700 clamp(22px,2.6vw,28px)/1.2 "Gowun Batang",serif;margin:8px 0 10px;text-wrap:balance}
+.ev p.txt{margin:0 0 20px;max-width:62ch}
+.turn{font-size:14px;color:var(--mute)}
+.ch{display:grid;gap:10px}
+.ch button,.btn{font:inherit;text-align:left;width:100%;min-height:52px;padding:12px 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .15s,transform .15s}
+.ch button:hover{border-color:var(--red)}
+.ch button:active,.btn:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ch button b{display:block;font-weight:600}
+.ch button small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.bonus{color:var(--blue)}
+.btn{background:var(--ink);color:var(--bg);border-color:var(--ink);text-align:center;font-weight:600;width:auto;padding:12px 26px}
+.btn.sm{min-height:40px;padding:6px 14px;font-size:14px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.res{border-left:4px solid var(--red);padding:4px 0 4px 16px;margin:0 0 14px}
+.res p{margin:0 0 6px}
+.real{background:var(--card);border-radius:10px;padding:14px 16px;margin:0 0 18px;font-size:15px}
+.real b{color:var(--mute);font-weight:600;margin-right:6px}
+.delta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:6px}
+.up{color:var(--blue)}.dn{color:var(--red)}
+aside h3,.ev h3{font:700 18px/1.3 "Gowun Batang",serif;margin:0 0 10px}
+.stat{margin-bottom:12px}
+.stat .row{display:flex;justify-content:space-between;font-size:14px}
+.stat .row span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:5px;transition:width .5s}
+.bar i.low{background:var(--red)}
+.bar i.warn{background:var(--yel)}
+.led{width:100%;border-collapse:collapse;font-size:14px}
+.led td{padding:6px 0;border-bottom:1px solid var(--line)}
+.led td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.log{list-style:none;padding:0;margin:0;border-top:1px solid var(--line);max-height:340px;overflow:auto}
+.log li{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.log li b{color:var(--red);font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);font-size:14px}
+.ends{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ends span{font-size:13px;padding:3px 10px;border-radius:20px;border:1px solid var(--line);color:var(--mute)}
+.ends span.got{border-color:var(--red);color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 0;border-bottom:1.5px solid var(--line)}
+.tabs button{font:inherit;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1.5px;padding:10px 12px;min-height:44px;color:var(--mute);cursor:pointer}
+.tabs button small{display:block;font-size:12px;line-height:1.2}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red);font-weight:600}
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.subtabs button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:20px;border:1.5px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.subtabs button[aria-selected=true]{border-color:var(--ink);color:var(--ink);font-weight:600}
+#pbody{margin-top:18px}
+.fc{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:6px}
+.fc div{background:var(--card);padding:10px 12px}
+.fc span{display:block;font-size:13px;color:var(--mute)}
+.fc b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl{margin-bottom:18px}
+.ctl .row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.ctl label{font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;color:var(--blue)}
+.ctl p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.ctl p.lock{color:var(--red)}
+input[type=range]{width:100%;height:32px;accent-color:var(--red);margin:4px 0 0}
+select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-top:4px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:0 28px}
+.pj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.pj b{display:block}
+.pj small{display:block;color:var(--mute);font-size:13px}
+.pj .st{font-size:13px;white-space:nowrap}
+.rep{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 18px}
+.rep th{text-align:right;font-size:13px;color:var(--mute);font-weight:500;padding:6px 0 6px 12px}
+.rep th:first-child{text-align:left;padding-left:0}
+.rep td{padding:7px 0 7px 12px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rep td:first-child{text-align:left;padding-left:0;white-space:normal}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--mute)}
+.pw{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.pw h4{margin:0;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pw h4 i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tag{font-size:12px;font-weight:500;padding:1px 8px;border-radius:12px;border:1px solid var(--line);color:var(--mute)}
+.tag.on{border-color:var(--blue);color:var(--blue)}
+.meter{font-size:13px;color:var(--mute);margin-top:6px}
+.meter .bar{height:8px}
+.rel{position:relative;height:8px;background:var(--line);border-radius:4px;margin-top:4px}
+.rel i{position:absolute;top:0;bottom:0;border-radius:4px}
+.rel::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--mute)}
+.pw select{margin-top:0;font-size:15px;min-height:40px}
+.pw label{font-size:13px;color:var(--mute);display:block}
+.org{display:grid;justify-items:center;gap:0;margin:4px 0 22px}
+.node{border:1.5px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px;text-align:center;font-size:14px;line-height:1.3}
+.node b{display:block;font-size:15px}
+.node small{color:var(--mute);font-size:12px}
+.node.k{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.node.chg{border-color:var(--red);box-shadow:0 0 0 2px color-mix(in srgb,var(--red) 25%,transparent)}
+.vline{width:1.5px;height:16px;background:var(--mute)}
+.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;width:100%;border-top:1.5px solid var(--mute);padding-top:14px;position:relative}
+.six .node{position:relative}
+.six .node::before{content:"";position:absolute;left:50%;top:-16px;height:14px;width:1.5px;background:var(--mute)}
+.mapbox{background:var(--sea);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.mapbox svg{display:block;width:100%;height:auto;max-height:560px}
+#map text{font:12px "IBM Plex Sans KR",sans-serif;paint-order:stroke;stroke:var(--sea);stroke-width:3px;fill:var(--ink)}
+#map text.big{font-size:15px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:8px 0 22px}
+.legend b{color:var(--ink);font-weight:600}
+@media(max-width:780px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.six{grid-template-columns:repeat(3,minmax(0,1fr));border-top:0}.six .node::before{display:none}.pw{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.bar i,.ch button,.btn{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>갈림길 1866</h1><p class="sub">1866년부터 1910년까지 조선을 다스립니다. 사건마다 결단을 내리고, 그 사이에는 호조·예조·병조·이조·공조를 움직여 세금과 외교, 군대, 관제, 개혁 사업을 직접 정합니다.</p></div>
+  <div class="kpis">
+    <div class="kpi"><b id="kYear">1866</b><span>현재 연도</span></div>
+    <div class="kpi"><b id="kGdp">100</b><span>경제 규모 (1866=100)</span></div>
+    <div class="kpi"><b id="kDiv">0%</b><span>실제 역사와의 거리</span></div>
+  </div>
+</div></header>
+<section class="band"><div class="wrap"><div class="fig"><svg id="tl" role="img" aria-label="실제 역사와 당신의 역사를 비교한 타임라인"></svg></div></div></section>
+<main><div class="wrap">
+  <section class="ev" id="ev" aria-live="polite"></section>
+  <aside>
+    <h3 id="mapT">1866년의 조선</h3>
+    <div class="mapbox"><svg id="map" viewBox="0 0 332 500" role="img" aria-label="조선 지도: 개항장, 철도, 열강의 영향력"></svg></div>
+    <div class="legend" id="legend"></div>
+    <h3>국가 상황</h3>
+    <div id="stats"></div>
+    <h3 style="margin-top:22px">호조 장부</h3>
+    <table class="led" id="led"></table>
+    <h3 style="margin-top:22px">당신의 연대기</h3>
+    <ul class="log" id="log"></ul>
+    <h3 style="margin-top:22px">발견한 결말</h3>
+    <div class="ends" id="ends"></div>
+  </aside>
+</div></main>
+<script>
+{
+const SN=['국력','민심','재정','외교'];
+const POW={qing:{n:'청',c:'#d9a400'},japan:{n:'일본',c:'#e0483a'},russia:{n:'러시아',c:'#3b6fd8'},uk:{n:'영국',c:'#1f9a87'},usa:{n:'미국',c:'#8a5cd6'}};
+const PK=Object.keys(POW);
+const E=[
+ {y:1866,t:'프랑스 함대, 강화도에 나타나다',x:'천주교 박해에 대한 보복을 내세운 프랑스 함대가 강화부를 점령했다. 그들이 진짜 원하는 것은 통상이다.',
+  r:'조선은 정족산성에서 프랑스군을 물리치고 쇄국을 더욱 굳혔다(병인양요). 같은 해 경복궁 중건 비용을 대려 당백전을 찍어 물가가 크게 올랐다.',
+  c:[{t:'끝까지 맞서 싸운다',d:[5,10,-10,-10],v:-1,l:'프랑스 함대를 격퇴하고 척화의 뜻을 굳혔다.'},
+     {t:'박해를 멈추고 제한된 교역을 허락한다',d:[-5,-10,10,15],v:2,l:'강화도에 첫 교역소가 열렸다.',f:['open'],i:{uk:[10,0],usa:[5,0]}},
+     {t:'싸우되, 노획한 대포를 연구하게 한다',d:[10,0,-10,-5],v:1,l:'프랑스 대포를 본뜬 무기 제조를 시작했다.',f:['arms']}]},
+ {y:1871,t:'미국 함대, 광성보를 포격하다',x:'제너럴셔먼호 사건의 책임을 묻는 미국 함대가 강화 해협을 거슬러 오른다. 그들은 조약을 원한다.',
+  r:'광성보가 함락되었지만 조선은 협상을 거부했고, 전국에 척화비를 세웠다(신미양요).',
+  c:[{t:'척화비를 세우고 버틴다',d:[0,5,-5,-15],v:-2,l:'척화비를 세우고 문을 닫았다.',i:{usa:[-20,0]}},
+     {t:'통상조약을 맺되 최혜국 조항은 거부한다',d:[0,-5,10,15],v:2,l:'미국과 대등한 통상조약을 맺었다.',f:['open'],i:{usa:[20,5]},tr:['usa']},
+     {t:'워싱턴에 사절단을 보낸다',d:[-5,0,-10,20],v:3,l:'조선 사절단이 태평양을 건넜다.',f:['usa','open'],i:{usa:[35,5]},tr:['usa']}]},
+ {y:1873,t:'섭정 10년, 조정이 둘로 갈리다',x:'흥선대원군의 섭정이 10년째. 스물두 살의 고종은 직접 나라를 다스리려 하고, 신료들은 편을 갈랐다.',
+  r:'최익현의 상소를 계기로 대원군이 물러나고 고종이 친정을 시작했다. 이듬해 청전 유통이 금지되었다.',
+  c:[{t:'대원군의 섭정을 유지하고 군비를 강화한다',d:[10,-5,5,-5],v:-1,l:'섭정이 이어지고 포군이 늘었다.'},
+     {t:'고종이 친정하고 젊은 관료를 등용한다',d:[0,5,0,5],v:1,l:'고종의 친정이 시작되었다.'},
+     {t:'왕과 대원군이 함께하는 의정회를 연다',d:[5,5,-5,0],v:2,l:'권력을 나누는 의정회가 생겼다.',f:['council']}]},
+ {y:1876,t:'운요호, 조약을 요구하다',x:'일본 군함이 강화도 앞바다에서 포격을 벌인 뒤 사절을 보냈다. 치외법권과 무관세를 담은 조약안을 내밀고 있다.',
+  r:'조선은 강화도조약을 맺었다. 치외법권과 무관세가 담긴 불평등 조약이었고, 관세는 1883년에야 매겨졌다.',
+  c:[{t:'요구대로 조약을 맺는다',d:[-5,-10,-5,5],v:0,l:'불평등 조약에 서명했다. 관세 자주권을 잃었다.',f:['unequal'],i:{japan:[5,20]},tr:['japan']},
+     {t:'관세 자주권을 지키는 조약으로 다시 협상한다',d:[0,0,10,0],v:2,l:'관세를 지킨 수정 조약을 맺었다.',q:{f:'usa',d:[0,5,15,5],n:'미국과의 조약이 선례가 된다'},i:{japan:[10,10]},tr:['japan']},
+     {t:'거부하고 청에 중재를 요청한다',d:[0,5,-5,-5],v:-2,l:'청의 중재로 일본 함대가 물러났다.',f:['qing'],i:{japan:[-25,0],qing:[10,10]}}]},
+ {y:1881,t:'새 학문을 어디서 배울 것인가',x:'바깥 세상의 기술과 제도를 배워야 한다는 목소리가 커졌다. 유생들은 만인소를 올려 반대한다.',
+  r:'조사시찰단 60여 명이 일본을 둘러보고, 영선사가 학도들을 이끌고 청으로 갔다. 이해 신식 군대 별기군이 창설되었다.',
+  c:[{t:'일본에 소규모 시찰단을 보낸다',d:[0,0,-5,5],v:0,l:'시찰단이 일본을 둘러보고 돌아왔다.',i:{japan:[5,3]}},
+     {t:'청·일본·미국에 유학생 200명을 보낸다',d:[5,0,-15,10],v:3,l:'유학생 200명이 세 나라로 떠났다.',f:['students'],i:{usa:[10,3],japan:[5,3],qing:[5,0]}},
+     {t:'서양 학문을 금하고 성균관을 강화한다',d:[0,5,5,-10],v:-2,l:'서학 금지령을 다시 내렸다.',i:{japan:[-5,0],usa:[-5,0]}}]},
+ {y:1884,t:'우정총국의 밤',x:'급진 개화파가 우정총국 낙성 연회에서 정변을 일으켰다. 일본 공사관 병력이 그들을 돕고 있다.',
+  r:'청군이 개입해 정변은 사흘 만에 끝났다(갑신정변). 이후 10년 동안 청의 간섭이 심해졌다.',
+  c:[{t:'청군을 불러 진압한다',d:[-5,-5,0,-5],v:-1,l:'청군이 정변을 진압했다.',f:['qing'],i:{qing:[10,20],japan:[-10,0]}},
+     {t:'개혁안은 받아들이고 일본군은 철수시킨다',d:[5,-5,0,5],v:3,l:'개화파의 14개조 정강을 받아들였다.',f:['reform'],i:{japan:[10,10],qing:[-15,-5]}},
+     {t:'양쪽 모두 물리고 왕이 개혁을 직접 이끈다',d:[0,5,-10,0],v:2,l:'왕이 직접 개혁 교서를 내렸다.',f:['reform'],q:{f:'students',d:[5,5,-5,5],n:'돌아온 유학생들이 실무를 맡는다'},i:{qing:[-5,-5],japan:[-5,-5]}}]},
+ {y:1894,t:'삼남의 농민들이 일어서다',x:'고부에서 시작된 봉기가 전주성까지 이르렀다. 농민군은 탐관오리 처벌과 외세 배척을 요구한다.',
+  r:'조정은 청에 원병을 요청했고, 이를 구실로 일본군도 들어와 청일전쟁이 벌어졌다. 갑오개혁으로 과거제가 폐지되었다.',
+  c:[{t:'청에 원병을 요청한다',d:[-10,-15,0,-10],v:-1,l:'청군과 일본군이 함께 상륙했다.',i:{qing:[5,10],japan:[0,25]}},
+     {t:'집강소를 인정하고 폐정개혁안을 받아들인다',d:[-5,20,-10,0],v:3,l:'농민의 집강소가 고을을 다스렸다.',f:['people'],i:{japan:[-5,5]}},
+     {t:'관군만으로 진압한다',d:[5,-15,-10,5],v:0,l:'관군이 봉기를 진압했다.',q:{f:'arms',d:[10,-10,-5,5],n:'자체 제조 무기가 있다'},i:{japan:[0,5]}}]},
+ {y:1896,t:'궁궐은 더 이상 안전하지 않다',x:'청일전쟁에서 청이 졌고, 이 땅을 둘러싼 다툼은 일본과 러시아로 옮겨 갔다. 왕비가 궁 안에서 살해당했고, 왕실은 두려움에 떤다.',
+  r:'고종은 러시아 공사관으로 옮겨 1년을 머물렀다(아관파천).',
+  c:[{t:'러시아 공사관으로 몸을 피한다',d:[-10,-5,0,5],v:-1,l:'왕이 러시아 공사관으로 옮겼다.',i:{russia:[20,25],japan:[-15,0]}},
+     {t:'열강 공사들 앞에서 중립을 선언한다',d:[0,0,-5,15],v:2,l:'조선의 영세중립을 선언했다.',f:['neutral'],q:{f:'usa',d:[0,5,-5,20],n:'미국이 선언을 지지한다'},i:{uk:[5,0],usa:[5,0],russia:[5,0]}},
+     {t:'근대식 상비군 2만을 창설한다',d:[20,-5,-20,-5],v:2,l:'근대식 상비군 2만이 창설되었다.',f:['army'],i:{japan:[-5,0]}}]},
+ {y:1897,t:'제국의 틀을 정하다',x:'국호를 대한으로 고치고 황제를 칭했다. 독립협회는 만민공동회를 열어 의회를 요구한다.',
+  r:'1899년 대한국 국제는 황제의 무한한 권한을 규정했고, 독립협회는 해산되었다.',
+  c:[{t:'황제 전제를 선포한다',d:[5,-10,0,0],v:-1,l:'대한국 국제를 반포했다.'},
+     {t:'중추원을 의회로 바꾸는 헌법을 만든다',d:[0,15,-5,10],v:3,l:'대한제국 헌법과 의회가 생겼다.',f:['const'],q:{f:'council',d:[5,20,-5,10],n:'의정회의 경험이 있다'},i:{usa:[10,0],uk:[10,0]}},
+     {t:'토지 조사와 철도 부설에 집중한다',d:[5,0,15,0],v:1,l:'광무개혁으로 세수가 늘었다.'}]},
+ {y:1900,t:'철도와 광산을 노리는 열강',x:'미국·영국·러시아·일본이 철도 부설권과 금광 채굴권을 두고 앞다투어 요구한다.',
+  r:'경인선 부설권은 미국에서 일본으로 넘어갔고, 운산 금광 같은 광산 이권이 여러 열강에 팔렸다.',
+  c:[{t:'이권을 팔아 국고를 채운다',d:[0,-10,20,5],v:0,l:'이권을 팔아 국고를 메웠다.',i:{japan:[5,8],russia:[5,8],usa:[5,5],uk:[5,5]}},
+     {t:'우리 자본으로 경의선을 놓는다',d:[5,5,-15,0],v:2,l:'자국 자본으로 경의선을 착공했다.',q:{f:'students',d:[10,10,-10,0],n:'유학생 출신 기사들이 있다'},i:{japan:[-5,0]}},
+     {t:'여러 나라에 나눠 주어 서로 견제시킨다',d:[0,-5,10,10],v:1,l:'이권을 나눠 열강끼리 견제하게 했다.',i:{japan:[0,3],russia:[0,3],usa:[5,3],uk:[5,3]}}]},
+ {y:1904,t:'러시아와 일본, 전쟁 직전',x:'두 제국이 만주와 한반도를 두고 전쟁을 준비한다. 일본군 수송선이 인천으로 향하고 있다.',
+  r:'대한제국은 1904년 1월 국외중립을 선언했지만, 일본군은 곧장 한성에 들어왔다. 이듬해 화폐정리사업으로 백동화가 정리되었다.',
+  c:[{t:'국외중립을 선언한다',d:[0,0,0,0],v:0,l:'국외중립을 선언했다.',q:{f:'neutral',d:[0,5,0,20],n:'중립국 지위가 이미 승인되어 있다'},i:{japan:[-5,15]}},
+     {t:'영국과 미국에 중재를 요청한다',d:[0,0,-5,5],v:1,l:'영미에 중재를 요청했다.',q:{f:'usa',d:[0,5,0,20],n:'워싱턴에 오랜 친구가 있다'},i:{uk:[10,5],usa:[10,5],japan:[0,8]}},
+     {t:'국경에 군대를 세워 어느 쪽의 통과도 막는다',d:[-20,5,-10,0],v:2,l:'국경을 봉쇄하고 무장 중립을 택했다.',q:{f:'army',d:[5,10,-10,10],n:'상비군 2만이 있다'},i:{japan:[-20,0],russia:[-10,0]}}]},
+ {y:1905,t:'외교권을 넘기라',x:'일본군이 궁궐을 둘러쌌다. 외교권을 일본에 넘기는 조약에 서명하라는 요구가 밤새 이어진다.',
+  r:'을사조약이 강제되었다. 1907년 고종은 헤이그에 특사를 보냈으나 회의장에 들어가지 못했고, 같은 해 군대가 해산되었다.',
+  c:[{t:'서명을 거부하고 헤이그에 특사를 보낸다',d:[0,10,0,5],v:1,l:'서명을 거부하고 특사를 보냈다.',q:{f:'const',d:[0,15,0,20],n:'의회가 조약을 공식 거부한다'},i:{japan:[-20,0]}},
+     {t:'조약 거부를 선포하고 의병을 일으킨다',d:[10,15,-15,-10],v:2,l:'전국에 의병 봉기를 호소했다.',q:{f:'people',d:[15,20,-10,-5],n:'농민 집강소가 의병의 뼈대가 된다'},i:{japan:[-40,-10]}},
+     {t:'10년 기한을 붙여 서명한다',d:[-10,-15,5,0],v:0,l:'기한부 조약에 서명했다.',i:{japan:[5,30]}}]}
+];
+const ENDS=[
+ {k:'const',n:'입헌 대한제국',x:'1910년, 대한제국은 의회와 헌법을 가진 독립국으로 새 세기를 맞습니다. 서울의 의사당에서는 오늘도 예산안을 두고 논쟁이 벌어집니다.'},
+ {k:'neutral',n:'동양의 스위스',x:'열강이 서로를 견제한 끝에 대한의 영세중립이 국제 조약으로 보장되었습니다. 한성은 동아시아 외교의 회의장이 되었습니다.'},
+ {k:'people',n:'민회 공화국',x:'의병과 집강소에서 자라난 민회가 새 나라의 틀이 되었습니다. 왕실은 상징으로 남고, 고을마다 대표를 뽑습니다.'},
+ {k:'army',n:'무장 중립국',x:'누구의 군대도 통과시키지 않는 나라. 대가는 무거운 군비이지만, 국경은 지켜졌습니다.'},
+ {k:'commerce',n:'동아시아의 상업국',x:'인천과 부산의 부두에는 대한 은행권으로 결제하는 상선이 줄을 섭니다. 커진 경제가 열강도 함부로 건드릴 수 없는 힘이 되었습니다.'},
+ {k:'fragile',n:'위태로운 독립',x:'1910년, 나라는 여전히 이름을 지키고 있습니다. 그러나 이권과 빚, 열강의 눈길이 사방을 조여 옵니다.'},
+ {k:'real',n:'실제 역사로 수렴',x:'1910년 8월, 국권을 빼앗겼습니다. 당신의 선택은 실제 역사와 크게 다르지 않은 길에 닿았습니다.'},
+ {k:'fail0',n:'점령',x:'군대가 무너지자 외국 군대가 한성에 들어왔습니다.'},
+ {k:'fail1',n:'민란',x:'민심이 바닥났습니다. 전국에서 일어난 봉기가 조정을 무너뜨렸습니다.'},
+ {k:'fail2',n:'재정 파탄',x:'빚이 국고를 삼켰습니다. 열강이 빚을 구실로 세관과 재정을 넘겨받았습니다.'},
+ {k:'fail3',n:'고립',x:'손을 내밀어 줄 나라가 하나도 남지 않았습니다. 고립된 나라는 쉽게 삼켜졌습니다.'},
+ {k:'fail4',n:'보호국',x:'한 나라의 영향력이 조정 깊숙이 뿌리내렸습니다. 고문관이 모든 결재를 쥐고, 나라는 이름만 남았습니다.'}
+];
+const PJ=[
+ {id:'survey',n:'양전·지계 사업',y:1866,c:1200,t:4,x:'토지를 다시 측량해 토지세 징수율 +25%p'},
+ {id:'customs',n:'근대 세관(해관)',y:1876,c:400,t:2,x:'관세 징수율을 50%에서 90%로 올린다'},
+ {id:'bank',n:'민간 은행·상회사 허가',y:1878,c:200,t:1,x:'상업세 징수가 늘고 성장률 +0.3%p'},
+ {id:'school',n:'근대 학교(육영공원)',y:1880,c:400,t:2,x:'근대화 매년 +0.5',cut:'students'},
+ {id:'mint',n:'전환국(조폐 기관)',y:1880,c:600,t:2,x:'은본위 신화폐를 발행할 수 있다'},
+ {id:'mine',n:'광산 국영화',y:1880,c:700,t:3,x:'금·광물 수출 1.4배, 수출액 10% 전매 수입'},
+ {id:'arsenal',n:'기기창(무기 공장)',y:1880,c:800,t:3,x:'군대 전투력 +15%',cut:'arms'},
+ {id:'fort',n:'강화·부산 해안 포대',y:1866,c:500,t:2,x:'국력 매년 +0.3, 해안 침입 억제'},
+ {id:'telegraph',n:'전신망',y:1884,c:500,t:2,x:'국력·외교·근대화 매년 +0.2'},
+ {id:'cbank',n:'중앙은행',y:1890,c:1500,t:3,req:'mint',x:'국채 이자 7%→4%, 금본위 가능, 물가 안정'},
+ {id:'rail',n:'경인·경의 철도',y:1895,c:3000,t:5,x:'성장률 +0.8%p, 국력 매년 +0.3',cut:'students'}
+];
+const CUR={sp:{n:'상평통보 유지',inf:1,sei:1,x:'익숙한 동전. 발행을 늘리면 물가가 완만히 오른다.'},
+ dbj:{n:'당백전·고액전 남발',inf:4,sei:4,x:'주조 차익이 4배. 물가도 4배 빠르게 오른다.'},
+ silver:{n:'은본위 신화폐',inf:.7,sei:.6,req:'mint',x:'전환국이 필요하다. 물가가 안정된다.'},
+ gold:{n:'금본위제',inf:.5,sei:.4,req:'cbank',x:'중앙은행이 필요하다. 발행 상한 3%, 외국 차관 이자 -1%p, 외교 +'}};
+const GOODS={rice:'쌀',ginseng:'인삼(홍삼 전매)',gold:'금·광물',craft:'비단·수공품'};
+const PART={qing:'청',japan:'일본',west:'영국·미국',russia:'러시아'};
+const LEND={qing:['청',6],japan:['일본',7],west:['영국·미국',5],russia:['러시아',6]};
+const BUD=[['edu','교육'],['ind','산업·인프라'],['dip','외교 활동'],['rel','구휼·민생'],['roy','왕실·궁정']];
+const MIL={ogun:{n:'오군영 (구식 군대)',q:.5,c:6,x:'유지비가 싸지만 전투력이 낮다'},
+ byeolgi:{n:'별기군 혼성 편제',q:.8,c:9,y:1881,fy:['arms',1876],x:'신식 교련 부대를 섞는다'},
+ sinsik:{n:'친위대·진위대 신식 군대',q:1.1,c:12,y:1895,fy:['reform',1885],fa:'army',x:'중앙 친위대와 지방 진위대로 나눈 근대식 상비군'},
+ jing:{n:'징병제 국민군',q:1.3,c:7,y:1897,rq:['const','people','army'],x:'싸고 강하지만 징집 부담으로 민심 -0.3/년. 헌법·민회·상비군 중 하나가 필요'}};
+const INST={none:'없음',qing:'청 교관',japan:'일본 교관',russia:'러시아 교관',usa:'미국 교관'};
+const ORG={
+ gov:{n:'최고 정무 기구',d:'의정부',o:[
+   {k:'uijeong',n:'의정부',x:'전통 기구. 추가 효과 없음'},
+   {k:'tongni',n:'통리기무아문',y:1880,u:20,x:'개화 업무 총괄. 근대화 +0.3/년, 외교 +0.1/년'},
+   {k:'naegak',n:'내각제',y:1894,fy:['reform',1884],u:30,one:[0,-2],x:'국무대신 책임제. 징수율 +5%p, 국력 +0.2/년'},
+   {k:'parl',n:'의회 책임 내각',req:'const',u:40,x:'헌법이 필요. 민심 +0.5/년, 징수율 +5%p'}]},
+ exam:{n:'관리 등용',d:'이조',o:[
+   {k:'gwageo',n:'과거제 유지',x:'전통 시험'},
+   {k:'mixed',n:'과거 + 신식 특채',y:1881,x:'근대화 +0.2/년'},
+   {k:'modern',n:'과거 폐지·근대 관리 시험',y:1894,fy:['reform',1884],one:[0,-4],x:'근대화 +0.5/년, 징수율 +5%p. 유생 반발로 민심 -4'}]},
+ fin:{n:'재정 기구',d:'호조',o:[
+   {k:'split',n:'호조·선혜청·궁방 분산',x:'세금이 여러 기관으로 새어 나간다'},
+   {k:'takji',n:'탁지부 일원화',y:1894,fy:['reform',1884],one:[-2,0],x:'토지세·상업세 징수율 +10%p. 궁방 반발로 국력 -2'}]},
+ dipl:{n:'외교 기구',d:'예조',o:[
+   {k:'yejo',n:'예조 겸임',x:'외교력 1'},
+   {k:'oeamun',n:'통리교섭통상사무아문',y:1882,fy:['open',1876],u:15,x:'외교력 2, 상주 공관 설치 가능'},
+   {k:'oebu',n:'외부(외무부)',y:1895,fy:['reform',1885],u:25,x:'외교력 3, 상주 공관, 외교 +0.2/년'}]},
+ local:{n:'지방 행정',d:'지방',o:[
+   {k:'hyangri',n:'8도·향리 중심',x:'향리가 세금을 걷는다'},
+   {k:'gwanchal',n:'암행어사·감찰 확대',u:20,x:'민심 +0.3/년'},
+   {k:'gun',n:'23부·군 개편',y:1895,fy:['reform',1886],u:15,one:[0,-1],x:'징수율 +5%p, 민심 -1(일시)'}]}
+};
+const STANCE={close:'친선',neutral:'중립',guard:'경계'};
+const ACT={none:'이번엔 없음',envoy:'사절 파견 (30만 냥, 관계 +15)',treaty:'수호통상조약 체결',emb:'상주 공관 설치 (매년 15만 냥)',check:'다른 열강 견제 요청'};
+const START=()=>({i:0,ph:'event',tab:'tax',st:[40,50,0,35],cum:[0],flags:[],log:[],pick:null,end:null,rep:null,
+ e:{g:10000,res:250,debt:0,fdebt:0,frate:6,price:100,tech:10,tb:0},
+ p:{land:10,comm:5,tar:0,spend:70,bud:{edu:5,ind:10,dip:5,rel:15,roy:45},cur:'sp',iss:2,bond:0,repay:0,ports:0,good:'rice',ban:false,partner:'qing',loan:0,lender:'west'},
+ pj:{},
+ dip:{qing:{rel:40,inf:35,tr:1,emb:0,st:'close'},japan:{rel:0,inf:5,tr:0,emb:0,st:'neutral'},russia:{rel:0,inf:0,tr:0,emb:0,st:'neutral'},uk:{rel:-10,inf:0,tr:0,emb:0,st:'neutral'},usa:{rel:-10,inf:0,tr:0,emb:0,st:'neutral'}},
+ act:{},
+ mil:{sys:'ogun',troops:20,inst:'none',navy:false},
+ org:{gov:'uijeong',exam:'gwageo',fin:'split',dipl:'yejo',local:'hyangri'},
+ ap:{sys:'ogun',org:{gov:'uijeong',exam:'gwageo',fin:'split',dipl:'yejo',local:'hyangri'}}});
+let S;
+let got=[];
+try{got=JSON.parse(localStorage.getItem('fork1866-ends')||'[]')}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const F=f=>S.flags.includes(f);
+const done=id=>S.pj[id]&&S.pj[id].left<=0;
+const clamp=v=>Math.max(0,Math.min(100,v));
+const cl2=(v,a,b)=>Math.max(a,Math.min(b,v));
+const eff=c=>c.q&&F(c.q.f)?c.q.d:c.d;
+const nyang=n=>Math.round(n).toLocaleString('ko-KR')+'만 냥';
+const pct=(n,d=1)=>(n>0?'+':'')+n.toFixed(d)+'%';
+const sg=(n,d=1)=>(n>0?'+':'')+n.toFixed(d);
+const yearNow=()=>E[Math.min(S.i,E.length-1)].y;
+const span=()=>(S.i+1<E.length?E[S.i+1].y:1910)-E[S.i].y;
+const fiscal=()=>clamp(Math.round(50+(S.e.res-S.e.debt-S.e.fdebt)/S.e.g*200));
+const tarMax=()=>F('unequal')?(yearNow()<1883?0:8):30;
+const portMax=()=>yearNow()<1876?(F('open')?2:0):6;
+const pjCost=p=>p.cut&&F(p.cut)?Math.round(p.c*.7):p.c;
+const lendRate=k=>LEND[k][1]-(S.p.cur==='gold'?1:0);
+const maxInf=()=>PK.reduce((a,k)=>S.dip[k].inf>S.dip[a].inf?k:a,PK[0]);
+const dpts=()=>({yejo:1,oeamun:2,oebu:3})[S.org.dipl]+(S.st[3]>=60?1:0);
+const optOf=(cat,k)=>ORG[cat].o.find(o=>o.k===k);
+function lockWhy(o){
+  if(o.req&&!F(o.req))return '헌법(입헌 결단)이 필요';
+  if(o.rq&&!o.rq.some(F))return '헌법·민회·상비군 결단 중 하나가 필요';
+  if(o.fa&&F(o.fa))return '';
+  const y=o.fy&&F(o.fy[0])?o.fy[1]:o.y;
+  if(y&&yearNow()<y)return y+'년부터';
+  return '';
+}
+function army(){
+  const m=S.mil,q=MIL[m.sys].q+(m.inst!=='none'?.2:0)+(F('arms')?.1:0);
+  return m.troops*q*(done('arsenal')?1.15:1)+(m.navy?8:0);
+}
+function upkeep(){
+  const m=S.mil,mil=m.troops*MIL[m.sys].c+(m.inst!=='none'?10:0)+(m.navy?60:0);
+  const org=Object.keys(ORG).reduce((a,c)=>a+(optOf(c,S.org[c]).u||0),0)+PK.filter(k=>S.dip[k].emb).length*15;
+  return {mil,org};
+}
+
+function calc(){
+  const P=S.p,e=S.e,O=S.org,D=S.dip;
+  const effB=(O.gov==='naegak'||O.gov==='parl'?.05:0)+(O.exam==='modern'?.05:0)+(O.local==='gun'?.05:0);
+  const effL=.45+(done('survey')?.25:0)+(F('reform')?.05:0)+effB+(O.fin==='takji'?.1:0);
+  const land=P.land/100*.7*e.g*effL;
+  const comm=P.comm/100*.2*e.g*(.4+(done('bank')?.15:0)+(O.fin==='takji'?.1:0)+effB);
+  const tar=Math.min(P.tar,tarMax()),o=Math.min(P.ports,portMax())/6;
+  const riceOut=P.good==='rice'&&!P.ban;
+  let gf={rice:P.ban?.5:1.3,ginseng:1,gold:done('mine')?1.4:.8,craft:.8}[P.good];
+  if(P.partner==='japan')gf*=1.1;
+  const X=e.g*.06*o*gf,M=e.g*.07*o*Math.max(.3,1-tar/100*1.5);
+  const tarR=tar/100*M*(done('customs')?.9:.5);
+  const mono=P.good==='ginseng'?X*.15:P.good==='gold'&&done('mine')?X*.1:0;
+  const cu=CUR[P.cur],iss=P.cur==='gold'?Math.min(P.iss,3):P.iss;
+  const seig=iss/100*.15*e.g*cu.sei;
+  const pi=Math.max(-1,iss*cu.inf*.9+(riceOut?o*2:0)-(done('cbank')?.5:0));
+  const R=land+comm+tarR+seig+mono;
+  const spend=R*P.spend/100,up=upkeep();
+  const W=BUD.reduce((a,[k])=>a+P.bud[k],0)||1;
+  const sh={},x={};
+  BUD.forEach(([k])=>{sh[k]=P.bud[k]/W;x[k]=spend*sh[k]/e.g*100});
+  const intr=e.debt*(done('cbank')?.04:.07)+e.fdebt*e.frate/100;
+  const bond=P.bond/100*e.g;
+  const pjc=PJ.reduce((a,p)=>{const s=S.pj[p.id];return a+(s&&s.left>0?s.per:0)},0);
+  const top=maxInf(),ti=D[top].inf;
+  const sorted=PK.map(k=>D[k].inf).sort((a,b)=>b-a);
+  const balance=sorted[0]>=20&&sorted[1]>=20&&sorted[0]-sorted[1]<=15;
+  const hostile=PK.filter(k=>D[k].rel<=-50&&D[k].inf+20>=30).length;
+  const A=army();
+  const dp=cl2((A-8)/12,-1.5,2.5)+(done('fort')?.3:0)+(done('telegraph')?.2:0)+(done('rail')?.3:0)+(O.gov==='naegak'?.2:0)-(sh.roy<.08?.5:0)-(ti>60?.6:0)-hostile*.3;
+  const dm=x.rel*2-.3+x.edu*.3-Math.max(0,P.land-12)*.25-Math.max(0,P.comm-12)*.1-Math.max(0,pi-3)*.4+(P.good==='rice'?(P.ban?.3:-.8*o):0)-(sh.roy>.35?.3:0)
+    -Math.max(0,S.mil.troops-30)*.03-(S.mil.sys==='jing'?.3:0)+(O.gov==='parl'?.5:0)+(O.local==='gwanchal'?.3:0)-(ti>80?.5:0);
+  const dd=x.dip*2-.4+(P.cur==='gold'?.3:0)-Math.max(0,tar-15)*.05-(P.good==='rice'&&P.ban?.6:0)+o*.3+(done('telegraph')?.2:0)
+    +PK.reduce((a,k)=>a+D[k].rel,0)/1000+PK.filter(k=>D[k].emb).length*.15+(O.dipl==='oebu'?.2:0)+(O.gov==='tongni'?.1:0)+(balance?.3:0)-(ti>60?.4:0)+(S.mil.navy?.2:0);
+  const dt=x.edu*1.2+x.ind*.5+o*.4+(P.partner==='west'?.3:0)+(P.good==='craft'?.3:0)+(done('school')?.5:0)+(done('telegraph')?.2:0)
+    +(O.gov==='tongni'?.3:0)+({mixed:.2,modern:.5}[O.exam]||0)+(S.mil.inst!=='none'?.1:0);
+  const gr=.4+x.ind*.7+o*1.2+e.tech*.015-Math.max(0,pi-5)*.2-Math.max(0,P.comm-10)*.08-Math.max(0,P.land-15)*.05+(done('rail')?.8:0)+(done('bank')?.3:0)+(P.good==='craft'?.3:0)-(tar>15?.3:0);
+  const net=R+bond-spend-up.mil-up.org-intr-pjc;
+  return {land,comm,tarR,seig,mono,R,spend,mil:up.mil,orgc:up.org,intr,bond,pjc,net,X,M,pi,gr,dp,dm,dd,dt,tar,o,A,top,ti,balance};
+}
+function dipYear(y){
+  const D=S.dip,P=S.p,m=S.mil;
+  PK.forEach(k=>{const d=D[k];
+    if(d.st==='close'){d.rel+=4;d.inf+=.8}else if(d.st==='guard'){d.rel-=3;d.inf-=2.5}else{d.rel+=d.rel>0?-1:d.rel<0?1:0;d.inf-=.5}
+    if(d.emb)d.rel+=3;
+  });
+  D.japan.inf+=(y>=1876?1:0)+(y>=1895?1.5:0);
+  D.russia.inf+=(y>=1884?.7:0)+(y>=1896?.8:0);
+  D.qing.inf+=y>=1895?-2:.3;
+  if(D.uk.tr)D.uk.inf+=.2;if(D.usa.tr)D.usa.inf+=.2;
+  if(P.ports>0){if(P.partner==='west'){D.uk.inf+=.3;D.usa.inf+=.3}else D[P.partner].inf+=.6}
+  if(m.inst!=='none')D[m.inst].inf+=1.5;
+  PK.forEach(k=>{D[k].rel=cl2(D[k].rel,-100,100);D[k].inf=cl2(D[k].inf,0,100)});
+}
+function addInf(k,v){if(k==='west'){S.dip.uk.inf=clamp(S.dip.uk.inf+v/2);S.dip.usa.inf=clamp(S.dip.usa.inf+v/2)}else S.dip[k].inf=clamp(S.dip[k].inf+v)}
+
+function stats(){
+  S.st[2]=fiscal();
+  $('stats').innerHTML=SN.map((n,k)=>{const v=S.st[k];const cl=v<20?'low':v<35?'warn':'';
+    return `<div class="stat"><div class="row"><span>${n}</span><span>${v}</span></div><div class="bar"><i class="${cl}" style="width:${v}%"></i></div></div>`}).join('');
+  const e=S.e;
+  $('led').innerHTML=[['경제 규모',nyang(e.g)],['국고',nyang(e.res)],['국내 부채',nyang(e.debt)],['외국 차관',nyang(e.fdebt)+(e.fdebt?` · ${e.frate.toFixed(1)}%`:'')],['물가 (1866=100)',Math.round(e.price)],['무역수지 (연)',(e.tb>0?'+':'')+nyang(e.tb)],['근대화',Math.round(e.tech)+' / 100'],['완공한 개혁 사업',PJ.filter(p=>done(p.id)).length+' / '+PJ.length]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  $('log').innerHTML=S.log.length?S.log.slice().reverse().map(e=>`<li><b>${e.y}</b><span>${esc(e.l)}</span></li>`).join(''):'<li class="empty">아직 기록된 결정이 없습니다.</li>';
+  $('ends').innerHTML=ENDS.map(e=>`<span class="${got.includes(e.k)?'got':''}">${got.includes(e.k)?e.n:'???'}</span>`).join('');
+  $('kDiv').textContent=Math.min(100,Math.round(Math.abs(S.cum[S.cum.length-1])/26*100))+'%';
+  $('kYear').textContent=S.end?1910:yearNow();
+  $('kGdp').textContent=Math.round(e.g/100);
+}
+const arrow=n=>n>0?`<span class="up">▲${n}</span>`:n<0?`<span class="dn">▼${-n}</span>`:'';
+
+function render(){
+  stats();draw();drawMap();
+  const ev=$('ev');
+  if(S.end){
+    const e=ENDS.find(x=>x.k===S.end);
+    ev.innerHTML=`<div class="yr">${S.end.startsWith('fail')?S.log[S.log.length-1].y:1910}</div><h2>${e.n}</h2><p class="txt">${e.x}</p>
+      <p class="txt">실제 역사와의 거리 <b>${$('kDiv').textContent}</b> · 경제 규모 <b>${Math.round(S.e.g/100)}</b> (1866=100) · 병력 <b>${(S.mil.troops/10).toFixed(1)}만</b> · 개혁 사업 <b>${PJ.filter(p=>done(p.id)).length}</b>개 완공 · 결말 ${got.length}/${ENDS.length} 발견</p>
+      <div class="acts"><button class="btn" id="again">처음부터 다시</button></div>`;
+    $('again').onclick=()=>{S=START();render()};
+    return;
+  }
+  const E0=E[S.i];
+  if(S.ph==='result'){
+    const c=E0.c[S.pick],d=eff(c);
+    ev.innerHTML=`<div class="yr">${E0.y}</div><h2>${E0.t}</h2>
+      <div class="res"><p>${c.l}</p>${c.q&&F(c.q.f)?`<p class="bonus" style="font-size:14px">${c.q.n}</p>`:''}
+      <div class="delta">${d.map((n,k)=>n?`<span>${SN[k]} ${arrow(n)}</span>`:'').join('')}${c.i?Object.entries(c.i).map(([k,[r,f]])=>`<span>${POW[k].n} ${r?'관계 '+(r>0?'+':'')+r:''}${r&&f?' · ':''}${f?'영향력 '+(f>0?'+':'')+f:''}</span>`).join(''):''}</div></div>
+      <div class="real"><b>실제 역사</b>${E0.r}</div>
+      <button class="btn" id="next">국정 회의 열기</button>`;
+    $('next').onclick=()=>{if(failCheck())return;S.ph='policy';render()};
+    return;
+  }
+  if(S.ph==='policy'){policy();return}
+  if(S.ph==='report'){report();return}
+  ev.innerHTML=`<div class="turn">${S.i+1} / ${E.length}번째 결단</div><div class="yr">${E0.y}</div><h2>${E0.t}</h2><p class="txt">${E0.x}</p>
+    <div class="ch">${E0.c.map((c,j)=>{const d=eff(c);const b=c.q&&F(c.q.f);
+      return `<button data-j="${j}"><b>${c.t}</b><small>영향: ${d.map((n,k)=>n?SN[k]:'').filter(Boolean).join(', ')||'없음'}${b?` · <span class="bonus">${c.q.n}</span>`:''}</small></button>`}).join('')}</div>`;
+  ev.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>choose(+b.dataset.j));
+}
+function choose(j){
+  const E0=E[S.i],c=E0.c[j],d=eff(c),D=S.dip;
+  S.st[0]=clamp(S.st[0]+d[0]);S.st[1]=clamp(S.st[1]+d[1]);S.st[3]=clamp(S.st[3]+d[3]);
+  S.e.res+=d[2]*S.e.g/200;
+  if(S.e.res<0){S.e.debt-=S.e.res;S.e.res=0}
+  S.cum.push(S.cum[S.cum.length-1]+c.v);
+  (c.f||[]).forEach(f=>{if(!F(f))S.flags.push(f)});
+  if(E0.y===1896)D.qing.inf=Math.round(D.qing.inf*.4);
+  Object.entries(c.i||{}).forEach(([k,[r,f]])=>{D[k].rel=cl2(D[k].rel+r,-100,100);D[k].inf=clamp(D[k].inf+f)});
+  (c.tr||[]).forEach(k=>D[k].tr=1);
+  if(F('army')&&S.mil.troops<20)S.mil.troops=20;
+  S.log.push({y:E0.y,l:c.l});
+  S.pick=j;S.ph='result';
+  render();
+}
+
+const rng=(id,lab,min,max,step,val,fmt,note,lock)=>`<div class="ctl"><div class="row"><label for="${id}">${lab}</label><output id="${id}o">${fmt(val)}</output></div>
+  <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" ${max<=min?'disabled':''}>${note?`<p class="${lock?'lock':''}">${note}</p>`:''}</div>`;
+const sel=(id,lab,opts,val,note)=>`<div class="ctl"><label for="${id}">${lab}</label><select id="${id}">${opts.map(([k,n,dis])=>`<option value="${k}" ${k===val?'selected':''} ${dis?'disabled':''}>${n}</option>`).join('')}</select>${note?`<p>${note}</p>`:''}</div>`;
+const FMT={land:v=>v+'%',comm:v=>v+'%',tar:v=>v+'%',spend:v=>v+'%',iss:v=>v+'%',bond:v=>v+'%',repay:v=>v+'%',loan:v=>v?nyang(v):'없음',ports:v=>v+'곳',troops:v=>(v/10).toFixed(1)+'만 명'};
+const DEPT=[['hojo','호조','재정·교역'],['yejo','예조','외교'],['byeongjo','병조','군제'],['ijo','이조','관제'],['gongjo','공조','개혁 사업']];
+const SUB={tax:'조세',bud:'예산',money:'통화·금융',trade:'교역'};
+const deptOf=t=>SUB[t]?'hojo':{dip:'yejo',mil:'byeongjo',org:'ijo',pj:'gongjo'}[t];
+
+function tabTax(P){return `<div class="two">
+    ${rng('land','토지세(결세)율',3,30,1,P.land,FMT.land,'12%를 넘으면 민심이 떨어지고, 15%를 넘으면 농업 성장이 둔해진다')}
+    ${rng('comm','상업세율',0,25,1,P.comm,FMT.comm,'시전·객주에 매긴다. 10%를 넘으면 성장 둔화')}
+    ${rng('tar','관세율',0,30,1,Math.min(P.tar,tarMax()),FMT.tar,tarMax()===0?'불평등 조약으로 관세를 매길 수 없다(1883년부터 최대 8%)':tarMax()<30?'불평등 조약으로 최대 8%까지만':'15%를 넘으면 수입이 줄고 열강이 불만을 품는다',tarMax()<30)}
+    ${rng('spend','일반 세출 (세입 대비)',30,160,5,P.spend,FMT.spend,'군사비와 관청·공관 유지비는 따로 나간다. 모자라면 국고에서, 국고가 비면 빚으로')}</div>`}
+function tabBud(P){const W=BUD.reduce((a,[k])=>a+P.bud[k],0)||1;
+  return `<p class="note" style="margin-top:0">일반 세출을 어디에 쓸지 비중으로 정합니다. 합계는 자동으로 100%가 됩니다. 군사비는 병조에서 정합니다.</p><div class="two">${BUD.map(([k,n])=>rng('b_'+k,n,0,60,1,P.bud[k],v=>Math.round(v/W*100)+'%',{edu:'근대화와 민심',ind:'성장률과 근대화',dip:'외교를 올린다',rel:'민심을 올린다',roy:'8% 아래면 조정이 흔들리고, 35% 위면 원성이 높다'}[k])).join('')}</div>`}
+function tabMoney(P){return `<div class="two">
+    ${sel('cur','화폐 제도',Object.entries(CUR).map(([k,c])=>[k,c.n+(c.req&&!done(c.req)?' (잠김)':''),c.req&&!done(c.req)]),P.cur,CUR[P.cur].x)}
+    ${rng('iss','화폐 발행 증가율 (연)',0,10,.5,P.iss,FMT.iss,'주조 차익이 세입이 되지만 물가를 끌어올린다')}
+    ${rng('bond','국내 국채 발행 (연, 경제 규모 대비)',0,3,.25,P.bond,FMT.bond,'이자 '+(done('cbank')?'4%':'7%')+' · 중앙은행이 있으면 4%')}
+    ${rng('repay','부채 상환 (연, 부채 대비)',0,20,1,P.repay,FMT.repay,'국고에 여유가 있을 때만 갚는다')}
+    ${sel('lender','외국 차관 도입처',Object.entries(LEND).map(([k,[n]])=>[k,n+' · 연 '+lendRate(k)+'%']),P.lender,{japan:'일본 차관은 국력을 깎고 일본 영향력을 키운다',russia:'러시아 영향력이 커지고 국력이 조금 깎인다',qing:'청의 간섭이 깊어져 외교가 떨어진다',west:'영미 차관은 조건이 가장 좋다'}[P.lender])}
+    ${rng('loan','이번에 들여올 차관',0,3000,100,P.loan,FMT.loan,'한 번만 들어온다. 200만 냥마다 빌려준 나라 영향력 +1')}</div>`}
+function tabTrade(P){return `<div class="two">
+    ${rng('ports','개항장 수',0,portMax(),1,Math.min(P.ports,portMax()),FMT.ports,portMax()===0?'아직 나라의 문이 닫혀 있다. 1876년이 되거나 교역을 허락하면 열 수 있다':portMax()<6?'1876년 전에는 최대 2곳':'개항장은 지도에 표시된다. 많을수록 교역·성장·근대화가 커진다',portMax()<6)}
+    ${sel('good','수출 주력 품목',Object.entries(GOODS).map(([k,n])=>[k,n]),P.good,{rice:'수출이 크지만 쌀값이 올라 민심과 물가에 부담',ginseng:'수출액의 15%가 전매 수입으로 들어온다',gold:done('mine')?'국영 광산이 있어 수출 1.4배':'광산 국영화 전에는 외국 업자 몫이 커 수출 0.8배',craft:'수출은 작지만 성장과 근대화에 보탬'}[P.good])}
+    ${sel('partner','주 교역 상대',Object.entries(PART).map(([k,n])=>[k,n]),P.partner,'주 교역 상대의 영향력이 매년 +0.6. '+{qing:'',japan:'수출 1.1배',west:'근대화 +0.3/년',russia:''}[P.partner])}
+    <div class="ctl"><label class="chk"><input type="checkbox" id="ban" ${P.ban?'checked':''}> 방곡령 (쌀 수출 금지)</label><p>쌀 수출을 막아 민심을 지키지만, 쌀 수출이 반으로 줄고 일본과 마찰이 생긴다</p></div></div>`}
+function tabDip(){
+  const D=S.dip,used=Object.values(S.act).filter(a=>a&&a!=='none').length,max=dpts();
+  const can=(k,a)=>{const d=D[k];
+    if(a==='treaty')return !d.tr&&d.rel>=-10&&(F('open')||yearNow()>=1876);
+    if(a==='emb')return d.tr&&!d.emb&&S.org.dipl!=='yejo';
+    if(a==='check')return d.tr&&d.rel>=40&&maxInf()!==k;
+    return true};
+  return `<p class="note" style="margin-top:0">외교력 <b id="dpu" style="color:var(--ink)">${used} / ${max}</b> · 외교 기구(이조)를 개편하거나 외교가 60 이상이면 늘어납니다. 한 나라의 영향력이 60을 넘으면 국력과 외교가 깎이고, 95에 이르면 보호국이 됩니다. 두 나라가 비슷하게 맞서면 균형 보너스를 받습니다.</p>
+  ${PK.map(k=>{const d=D[k],p=POW[k];
+    const relW=Math.abs(d.rel)/2,relL=d.rel>=0?50:50-relW;
+    return `<div class="pw"><div><h4><i style="background:${p.c}"></i>${p.n}<span class="tag ${d.tr?'on':''}">${k==='qing'?'조공 관계':d.tr?'조약 체결':'조약 없음'}</span>${d.emb?'<span class="tag on">공관</span>':''}</h4>
+      <div class="meter">관계 ${Math.round(d.rel)}<div class="rel"><i style="left:${relL}%;width:${relW}%;background:${d.rel>=0?'var(--blue)':'var(--red)'}"></i></div></div>
+      <div class="meter">영향력 ${Math.round(d.inf)}<div class="bar"><i class="${d.inf>60?'low':d.inf>40?'warn':''}" style="width:${d.inf}%;background:${d.inf>60?'':p.c}"></i></div></div></div>
+      <div><label for="st_${k}">기본 노선</label><select id="st_${k}" data-st="${k}">${Object.entries(STANCE).map(([s,n])=>`<option value="${s}" ${d.st===s?'selected':''}>${n}</option>`).join('')}</select>
+      <p class="note" style="margin:4px 0 0">${{close:'관계 +4/년, 영향력 +0.8/년',neutral:'관계가 0으로 수렴, 영향력 -0.5/년',guard:'관계 -3/년, 영향력 -2.5/년'}[d.st]}</p></div>
+      <div><label for="ac_${k}">이번 외교 행동</label><select id="ac_${k}" data-ac="${k}">${Object.entries(ACT).map(([a,n])=>`<option value="${a}" ${(S.act[k]||'none')===a?'selected':''} ${can(k,a)?'':'disabled'}>${n}</option>`).join('')}</select></div></div>`}).join('')}`;
+}
+function tabMil(){
+  const m=S.mil,A=army(),c=MIL[m.sys].c;
+  return `<p class="note" style="margin-top:0">전투력 <b style="color:var(--ink)">${A.toFixed(1)}</b> · 군사비 <b style="color:var(--ink)">${nyang(upkeep().mil)}/년</b>. 전투력이 8을 넘으면 국력이 오르고, 모자라면 떨어집니다.</p><div class="two">
+   ${sel('sys','군제',Object.entries(MIL).map(([k,o])=>{const w=lockWhy(o);return [k,o.n+(w?` (${w})`:''),!!w&&k!==m.sys]}),m.sys,MIL[m.sys].x+` · 천 명당 ${c}만 냥, 전투력 계수 ${MIL[m.sys].q}`+(m.sys!==S.ap.sys?`<br><b class="dn">개편 예정: 비용 ${nyang(m.troops*15)}, 구식 군인 반발로 국력·민심 -3</b>`:''))}
+   ${rng('troops','병력',5,80,1,m.troops,FMT.troops,'3만 명을 넘으면 징발 부담으로 민심이 떨어진다')}
+   ${sel('inst','외국 군사 교관',Object.entries(INST).map(([k,n])=>[k,n,k!=='none'&&!S.dip[k].tr]),m.inst,'전투력 계수 +0.2, 근대화 +0.1/년, 연 10만 냥. 교관을 보낸 나라 영향력 +1.5/년. 조약을 맺은 나라만')}
+   <div class="ctl"><label class="chk"><input type="checkbox" id="navy" ${m.navy?'checked':''} ${yearNow()<1885?'disabled':''}> 근대 해군 창설</label><p>${yearNow()<1885?'1885년부터':'증기 군함과 해군 학교. 전투력 +8, 외교 +0.2/년, 연 60만 냥'}</p></div></div>`;
+}
+function tabOrg(){
+  const O=S.org,ap=S.ap.org,n=(c)=>optOf(c,O[c]).n,ch=c=>O[c]!==ap[c]?'chg':'';
+  return `<div class="org" aria-label="조정 조직도">
+    <div class="node k"><b>${F('const')?'황제 · 의회':yearNow()>=1897?'황제':'국왕'}</b></div><div class="vline"></div>
+    <div class="node ${ch('gov')}"><small>최고 정무 기구</small><b>${n('gov')}</b></div><div class="vline"></div>
+    <div class="six">
+      <div class="node ${ch('exam')}"><small>${O.exam==='gwageo'?'이조':'인사'}</small><b>${n('exam')}</b></div>
+      <div class="node ${ch('fin')}"><small>${O.fin==='takji'?'탁지부':'호조'}</small><b>${O.fin==='takji'?'재정 일원화':'분산 재정'}</b></div>
+      <div class="node ${ch('dipl')}"><small>외교</small><b>${n('dipl')}</b></div>
+      <div class="node ${S.mil.sys!==S.ap.sys?'chg':''}"><small>${S.mil.sys==='ogun'?'병조':'군부'}</small><b>${MIL[S.mil.sys].n.split(' (')[0]}</b></div>
+      <div class="node"><small>${PJ.some(p=>done(p.id))?'농상공부':'공조'}</small><b>사업 ${PJ.filter(p=>done(p.id)).length}개 완공</b></div>
+      <div class="node ${ch('local')}"><small>지방</small><b>${n('local')}</b></div>
+    </div></div>
+  <p class="note">빨간 테두리는 이번 회의에서 개편할 기관입니다. 개편은 "다스리기"를 누를 때 시행됩니다.</p>
+  <div class="two">${Object.entries(ORG).map(([c,g])=>sel('o_'+c,g.n,g.o.map(o=>{const w=lockWhy(o);return [o.k,o.n+(w?` (${w})`:'')+(o.u?` · 연 ${o.u}만 냥`:''),!!w&&o.k!==O[c]]}),O[c],optOf(c,O[c]).x)).join('')}</div>`;
+}
+function tabPj(){return PJ.map(p=>{const s=S.pj[p.id],y=yearNow(),lock=y<p.y?p.y+'년부터':p.req&&!done(p.req)?PJ.find(q=>q.id===p.req).n+' 필요':'';const c=pjCost(p);
+    const stt=s?(s.left<=0?'<span class="st up">완공</span>':s.started?`<span class="st">공사 중 · ${s.left}년 남음</span>`:`<button class="btn sm ghost" data-cancel="${p.id}">취소</button>`):lock?`<span class="st note">${lock}</span>`:`<button class="btn sm" data-pj="${p.id}">착수</button>`;
+    return `<div class="pj"><div><b>${p.n}</b><small>${p.x}</small><small>${nyang(c)} · ${p.t}년${c<p.c?' · <span class="bonus">30% 절감</span>':''}</small></div>${stt}</div>`}).join('')}
+
+function policy(){
+  const P=S.p,E0=E[S.i],to=S.i+1<E.length?E[S.i+1].y:1910,dep=deptOf(S.tab);
+  P.ports=Math.min(P.ports,portMax());P.tar=Math.min(P.tar,tarMax());
+  if(P.cur!=='sp'&&P.cur!=='dbj'&&!done(CUR[P.cur].req))P.cur='sp';
+  const body={tax:tabTax,bud:tabBud,money:tabMoney,trade:tabTrade,dip:tabDip,mil:tabMil,org:tabOrg,pj:tabPj}[S.tab](P);
+  $('ev').innerHTML=`<div class="turn">국정 회의 · ${S.i+1} / ${E.length}</div><h2 style="font:700 clamp(26px,3.2vw,34px)/1.15 'Gowun Batang',serif;margin:4px 0 6px">${E0.y}–${to}년, ${to-E0.y}년 동안의 정책</h2>
+    <p class="note" style="margin:0 0 14px">정한 정책은 다음 사건까지 매년 적용됩니다. 아래 예측은 첫해 기준입니다.</p>
+    <div class="fc" id="fc"></div><p class="note" id="gonote" style="margin:0"></p>
+    <div class="tabs" role="tablist">${DEPT.map(([k,n,s])=>`<button role="tab" data-dept="${k}" aria-selected="${dep===k}">${n}<small>${s}</small></button>`).join('')}</div>
+    ${dep==='hojo'?`<div class="subtabs">${Object.entries(SUB).map(([k,n])=>`<button data-tab="${k}" aria-selected="${S.tab===k}">${n}</button>`).join('')}</div>`:''}
+    <div id="pbody">${body}</div>
+    <div class="acts" style="margin-top:22px"><button class="btn" id="go">${to-E0.y}년 동안 다스리기</button><span class="note" id="gowarn"></span></div>`;
+  forecast();
+  const ev=$('ev');
+  ev.querySelectorAll('[data-dept]').forEach(b=>b.onclick=()=>{const d=b.dataset.dept;S.tab=d==='hojo'?'tax':{yejo:'dip',byeongjo:'mil',ijo:'org',gongjo:'pj'}[d];policy()});
+  ev.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;policy()});
+  ev.querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>{const v=+r.value;
+    if(r.id.startsWith('b_')){P.bud[r.id.slice(2)]=v;const W=BUD.reduce((a,[k])=>a+P.bud[k],0)||1;BUD.forEach(([k])=>{$('b_'+k+'o').textContent=Math.round(P.bud[k]/W*100)+'%'})}
+    else if(r.id==='troops'){S.mil.troops=v;$('troopso').textContent=FMT.troops(v)}
+    else{P[r.id]=v;$(r.id+'o').textContent=FMT[r.id](v)}
+    forecast()});
+  ev.querySelectorAll('select').forEach(s=>s.onchange=()=>{const v=s.value;
+    if(s.dataset.st)S.dip[s.dataset.st].st=v;
+    else if(s.dataset.ac)S.act[s.dataset.ac]=v;
+    else if(s.id.startsWith('o_'))S.org[s.id.slice(2)]=v;
+    else if(s.id==='sys'||s.id==='inst')S.mil[s.id]=v;
+    else P[s.id]=v;
+    policy();drawMap()});
+  if($('ban'))$('ban').onchange=e=>{P.ban=e.target.checked;forecast()};
+  if($('navy'))$('navy').onchange=e=>{S.mil.navy=e.target.checked;policy();drawMap()};
+  ev.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{const p=PJ.find(q=>q.id===b.dataset.pj),c=pjCost(p);S.pj[p.id]={left:p.t,per:c/p.t,started:false};policy();drawMap()});
+  ev.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{delete S.pj[b.dataset.cancel];policy();drawMap()});
+  $('go').onclick=govern;
+}
+function forecast(){
+  const c=calc(),P=S.p,used=Object.values(S.act).filter(a=>a&&a!=='none').length,over=used>dpts();
+  const cell=(n,v,cls='')=>`<div><span>${n}</span><b class="${cls}">${v}</b></div>`;
+  $('fc').innerHTML=cell('세입',nyang(c.R))+cell('일반 세출',nyang(c.spend))+cell('군사비',nyang(c.mil))+cell('관청·공관비',nyang(c.orgc))+cell('이자·사업비',nyang(c.intr+c.pjc))+cell('국고 수지 (연)',(c.net>0?'+':'')+nyang(c.net),c.net<0?'dn':'up')
+   +cell('성장률',pct(c.gr),c.gr<0?'dn':'up')+cell('물가 상승',pct(c.pi),c.pi>5?'dn':'')+cell('국력 /년',sg(c.dp),c.dp<0?'dn':'up')+cell('민심 /년',sg(c.dm),c.dm<0?'dn':'up')+cell('외교 /년',sg(c.dd),c.dd<0?'dn':'up')+cell('근대화 /년',sg(c.dt),'up');
+  $('gonote').textContent=(P.loan?`차관 ${nyang(P.loan)} 도입 예정 · `:'')+`세입 내역: 토지 ${nyang(c.land)}, 상업 ${nyang(c.comm)}, 관세 ${nyang(c.tarR)}, 주조 차익 ${nyang(c.seig)}${c.mono?`, 전매 ${nyang(c.mono)}`:''}`+(c.balance?' · 열강 균형 보너스':'')+(c.ti>60?` · ${POW[c.top].n}의 영향력 과다`:'');
+  $('go').disabled=over;$('gowarn').textContent=over?`외교력이 모자랍니다 (${used} / ${dpts()}). 예조에서 외교 행동을 줄이세요.`:'';
+}
+function govern(){
+  const P=S.p,e=S.e,D=S.dip,yrs=span(),y0=E[S.i].y,before={g:e.g,res:e.res,debt:e.debt+e.fdebt,price:e.price,tech:e.tech,A:army(),st:S.st.slice(),inf:PK.map(k=>D[k].inf)};
+  before.st[2]=fiscal();
+  const news=[],log=t=>{news.push(t);S.log.push({y:y0,l:t})};
+  if(P.loan){const r=lendRate(P.lender);e.frate=e.fdebt?(e.fdebt*e.frate+P.loan*r)/(e.fdebt+P.loan):r;e.fdebt+=P.loan;e.res+=P.loan;
+    const fx={japan:[-P.loan/400,0],russia:[-P.loan/1000,0],qing:[0,-P.loan/1000],west:[0,0]}[P.lender];
+    S.st[0]=clamp(S.st[0]+fx[0]);S.st[3]=clamp(S.st[3]+fx[1]);addInf(P.lender,P.loan/200);
+    log(LEND[P.lender][0]+'에서 차관 '+nyang(P.loan)+'을 들여왔다.');P.loan=0}
+  Object.entries(S.act).forEach(([k,a])=>{const d=D[k],n=POW[k].n;
+    if(a==='envoy'){d.rel+=15;e.res-=30;log(n+'에 사절을 보냈다.')}
+    if(a==='treaty'&&!d.tr){d.tr=1;d.rel+=10;d.inf+=5;S.st[3]=clamp(S.st[3]+3);log(n+'과(와) 수호통상조약을 맺었다.');if(y0<1882)S.cum[S.cum.length-1]+=1}
+    if(a==='emb'&&!d.emb){d.emb=1;log(n+'에 상주 공관을 열었다.')}
+    if(a==='check'){const t=PK.filter(x=>x!==k).reduce((a,b)=>D[b].inf>D[a].inf?b:a,PK.find(x=>x!==k));D[t].inf-=12;D[t].rel-=10;d.inf+=5;log(n+'에 '+POW[t].n+' 견제를 요청했다.')}
+    d.rel=cl2(d.rel,-100,100);d.inf=clamp(d.inf)});
+  S.act={};
+  Object.keys(ORG).forEach(c=>{if(S.org[c]!==S.ap.org[c]){const o=optOf(c,S.org[c]),oi=ORG[c].o.indexOf(o),pi=ORG[c].o.findIndex(x=>x.k===S.ap.org[c]);
+    if(o.one){S.st[0]=clamp(S.st[0]+o.one[0]);S.st[1]=clamp(S.st[1]+o.one[1])}
+    if(oi>pi)S.cum[S.cum.length-1]+=1;
+    log(ORG[c].n+'를 '+o.n+'(으)로 개편했다.');S.ap.org[c]=S.org[c]}});
+  if(S.mil.sys!==S.ap.sys){const ks=Object.keys(MIL);e.res-=S.mil.troops*15;S.st[0]=clamp(S.st[0]-3);S.st[1]=clamp(S.st[1]-3);
+    if(ks.indexOf(S.mil.sys)>ks.indexOf(S.ap.sys))S.cum[S.cum.length-1]+=1;
+    log('군제를 '+MIL[S.mil.sys].n+'(으)로 개편했다.');S.ap.sys=S.mil.sys}
+  if(e.res<0){e.debt-=e.res;e.res=0}
+  Object.values(S.pj).forEach(s=>s.started=true);
+  let sum={R:0,gr:0,pi:0};
+  for(let k=0;k<yrs;k++){
+    const c=calc();
+    e.res+=c.net;e.debt+=c.bond;
+    const rp=Math.min(e.res,(e.debt+e.fdebt)*P.repay/100);
+    if(rp>0){e.res-=rp;const a=Math.min(e.debt,rp);e.debt-=a;e.fdebt=Math.max(0,e.fdebt-(rp-a))}
+    if(e.res<0){e.debt-=e.res;e.res=0}
+    e.g*=1+c.gr/100;e.price*=1+c.pi/100;e.tech=clamp(e.tech+c.dt);e.tb=c.X-c.M;
+    S.st[0]=clamp(S.st[0]+c.dp);S.st[1]=clamp(S.st[1]+c.dm);S.st[3]=clamp(S.st[3]+c.dd);
+    dipYear(y0+k);
+    sum.R+=c.R;sum.gr+=c.gr;sum.pi+=c.pi;
+    PJ.forEach(p=>{const s=S.pj[p.id];if(s&&s.left>0){s.left--;if(!s.left){news.push(p.n+' 완공');S.log.push({y:y0+k+1,l:p.n+'을(를) 완공했다.'});S.cum[S.cum.length-1]+=1}}});
+  }
+  S.st=S.st.map(v=>Math.round(v));
+  PK.forEach(k=>{if(D[k].inf>=75)news.push(`<b class="dn">경고: ${POW[k].n}의 영향력이 ${Math.round(D[k].inf)}입니다. 95에 이르면 보호국이 됩니다. 예조에서 경계 노선이나 견제 요청을 고려하세요.</b>`)});
+  S.rep={yrs,from:y0,before,news,avgR:sum.R/yrs,avgG:sum.gr/yrs,avgPi:sum.pi/yrs};
+  S.ph='report';render();
+}
+function report(){
+  const r=S.rep,e=S.e,b=r.before,st=S.st.slice();st[2]=fiscal();
+  const row=(n,a,z,f)=>`<tr><td>${n}</td><td>${f(a)}</td><td>${f(z)}</td><td class="${z-a<0?'dn':z-a>0?'up':''}">${z-a>0?'+':''}${f(z-a)}</td></tr>`;
+  const N=v=>Math.round(v).toLocaleString('ko-KR');
+  $('ev').innerHTML=`<div class="turn">${r.yrs}년의 결산</div><div class="yr">${r.from+r.yrs}</div><h2>${r.from}–${r.from+r.yrs}년 육조 보고서</h2>
+    <p class="txt">연평균 세입 ${nyang(r.avgR)}, 성장률 ${pct(r.avgG)}, 물가 상승 ${pct(r.avgPi)}.</p>
+    ${r.news.length?`<div class="res">${r.news.map(n=>`<p>${n}</p>`).join('')}</div>`:''}
+    <div class="scroll"><table class="rep"><tr><th>항목</th><th>이전</th><th>이후</th><th>변화</th></tr>
+    ${row('경제 규모 (만 냥)',b.g,e.g,N)}${row('국고 (만 냥)',b.res,e.res,N)}${row('부채 (만 냥)',b.debt,e.debt+e.fdebt,N)}${row('물가',b.price,e.price,N)}${row('근대화',b.tech,e.tech,N)}${row('전투력',b.A,army(),N)}
+    ${SN.map((n,k)=>row(n,b.st[k],st[k],N)).join('')}
+    ${PK.map((k,j)=>row(POW[k].n+' 영향력',b.inf[j],S.dip[k].inf,N)).join('')}</table></div>
+    <button class="btn" id="next">${S.i+1<E.length?E[S.i+1].y+'년의 사건으로':'1910년, 결말 보기'}</button>`;
+  $('next').onclick=next;
+}
+function failCheck(){
+  S.st[2]=fiscal();
+  const z=S.st.findIndex(v=>v<=0);
+  if(z>=0){finish('fail'+z);render();return true}
+  if(S.dip[maxInf()].inf>=95){finish('fail4');render();return true}
+  return false;
+}
+function finish(k){S.end=k;if(!got.includes(k)){got.push(k);try{localStorage.setItem('fork1866-ends',JSON.stringify(got))}catch(e){}}}
+function next(){
+  if(failCheck())return;
+  S.i++;S.ph='event';S.pick=null;
+  if(S.i>=E.length){
+    S.i=E.length-1;
+    const st=S.st,avg=st.reduce((a,b)=>a+b,0)/4,div=S.cum[S.cum.length-1],mi=S.dip[maxInf()].inf;
+    let k='real';
+    if(S.dip.japan.inf>=70)k='real';
+    else if(div>=10&&F('const')&&avg>=55)k='const';
+    else if(F('neutral')&&st[3]>=60&&mi<50)k='neutral';
+    else if(F('people')&&st[1]>=60&&div>=8)k='people';
+    else if((F('army')||S.mil.sys==='jing'||S.mil.sys==='sinsik')&&st[0]>=60)k='army';
+    else if(S.e.g>=20000&&S.e.tech>=55&&avg>=45)k='commerce';
+    else if(avg>=45&&div>=6)k='fragile';
+    finish(k);
+  }
+  render();
+}
+
+const svg=$('tl');
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!S)return;
+  const L=W<520?14:30,R=W<520?14:110,T=26,B=34,mid=T+(H-T-B)/2,amp=(H-T-B)/2;
+  const X=y=>L+(y-1866)/(1910-1866)*(W-L-R),Y=c=>mid-Math.max(-1,Math.min(1,c/16))*amp;
+  const yrs=E.map(e=>e.y);
+  let o=`<rect x="0" y="${T}" width="${W}" height="${amp}" fill="#ffffff" opacity=".035"/>`;
+  o+=`<text x="${L}" y="${T+16}" fill="#9aa0a8">개혁 · 개방</text><text x="${L}" y="${H-B-8}" fill="#9aa0a8">쇄국 · 보수</text>`;
+  o+=`<line x1="${L}" x2="${X(1910)}" y1="${mid}" y2="${mid}" stroke="#7d828a" stroke-width="2" stroke-dasharray="6 6"/>`;
+  let lastX=-99;
+  yrs.concat(1910).forEach(y=>{
+    o+=`<circle cx="${X(y)}" cy="${mid}" r="3.5" fill="#7d828a"/>`;
+    if(X(y)-lastX>=40&&(y===1910||X(1910)-X(y)>=40)||y===1910){o+=`<text x="${X(y)}" y="${H-12}" fill="#9aa0a8" text-anchor="middle">${y}</text>`;lastX=X(y)}
+  });
+  if(W>=520)o+=`<text x="${X(1910)+10}" y="${mid+4}" fill="#9aa0a8">실제 역사</text>`;
+  const pts=S.cum.map((c,k)=>[X(k===0?1866:k<yrs.length?yrs[k]:1910),Y(c)]);
+  if(pts.length>1){
+    let dd=`M${pts[0][0]} ${mid}`;
+    for(let k=1;k<pts.length;k++){const [a,b]=pts[k-1],[c,d]=pts[k],mx=(a+c)/2;dd+=` C${mx} ${k===1?mid:b} ${mx} ${d} ${c} ${d}`}
+    o+=`<path d="${dd}" fill="none" stroke="#ff5a46" stroke-width="4" stroke-linecap="round"/>`;
+  }
+  pts.forEach((p,k)=>{if(k)o+=`<circle cx="${p[0]}" cy="${p[1]}" r="${k===pts.length-1?7:4.5}" fill="#ff5a46" stroke="#15171a" stroke-width="2"/>`});
+  const lp=pts[pts.length-1];
+  const lbl=S.end?ENDS.find(x=>x.k===S.end).n:'당신의 역사';
+  if(pts.length>1){const right=lp[0]>W-170;
+    o+=`<text x="${right?lp[0]-12:lp[0]+12}" y="${lp[1]-12}" fill="#ffffff" text-anchor="${right?'end':'start'}" font-weight="600">${esc(lbl)}</text>`}
+  else o+=`<text x="${X(1866)}" y="${mid-14}" fill="#ffffff" font-weight="600">1866년, 아직 갈라지지 않은 역사</text>`;
+  svg.innerHTML=o;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+const PR=(lon,lat)=>[(lon-123.5)*40,(43.2-lat)*48];
+const poly=pts=>pts.map(([a,b])=>PR(a,b).map(v=>v.toFixed(1)).join(',')).join(' ');
+const KOR=[[124.35,39.95],[125,40.45],[125.6,40.85],[126.5,41.6],[127.3,41.45],[128.1,41.4],[128.4,41.9],[129,42.1],[129.7,42.45],[130.2,42.6],[130.68,42.3],[130,41.9],[129.7,41.5],[129.6,41],[129.3,40.7],[128.6,40.3],[127.8,39.9],[127.5,39.6],[127.5,39.2],[127.9,38.9],[128.4,38.4],[128.9,37.8],[129.3,37.2],[129.45,36.4],[129.5,35.9],[129.4,35.4],[129.1,35.1],[128.6,34.9],[128,34.85],[127.6,34.65],[127,34.5],[126.5,34.3],[126.3,34.6],[126.4,35],[126.5,35.6],[126.8,36],[126.5,36.5],[126.2,36.8],[126.5,37.1],[126.7,37.4],[126.5,37.7],[126.1,37.75],[125.6,37.7],[125.1,37.85],[124.8,38.1],[125.2,38.6],[125.4,38.75],[125.2,39.2],[125.4,39.5],[124.8,39.6]];
+const MAIN=[[123.5,43.2],[131.8,43.2],[131.8,43.1],[131.2,42.8],[130.68,42.3],[130.2,42.6],[129.7,42.45],[129,42.1],[128.4,41.9],[128.1,41.4],[127.3,41.45],[126.5,41.6],[125.6,40.85],[125,40.45],[124.35,39.95],[123.9,39.75],[123.5,39.6]];
+const KYU=[[129.6,33.3],[130.2,33.6],[130.9,33.9],[131.5,33.5],[131.8,33.1],[131.8,32.8],[129.7,32.8],[129.9,33.1]];
+const HON=[[130.9,34.05],[131.8,34.55],[131.8,34.15],[131.15,33.95]];
+const CITY={hanseong:['한성',126.98,37.57],pyongyang:['평양',125.75,39.03],uiju:['의주',124.55,40.2],daegu:['대구',128.6,35.87]};
+const PORTS=[['부산',129.04,35.1],['원산',127.44,39.15],['인천',126.63,37.47],['목포',126.39,34.79],['진남포',125.4,38.73],['군산',126.71,35.98]];
+const ANCH={qing:[124.1,42.55,'start'],russia:[131.6,42.95,'end'],japan:[131.5,34.9,'end'],uk:[123.8,34.6,'start'],usa:[123.8,33.7,'start']};
+function drawMap(){
+  if(!S)return;
+  const D=S.dip,P=S.p,y=S.end?1910:yearNow(),open=Math.min(P.ports,portMax());
+  const [hx,hy]=PR(126.98,37.57);
+  let o=`<polygon points="${poly(MAIN)}" fill="var(--land2)"/><polygon points="${poly(KYU)}" fill="var(--land2)"/><polygon points="${poly(HON)}" fill="var(--land2)"/>`;
+  const ts=PR(129.3,34.4),jj=PR(126.55,33.38),ul=PR(130.87,37.5);
+  o+=`<ellipse cx="${ts[0]}" cy="${ts[1]}" rx="4" ry="14" fill="var(--land2)" transform="rotate(25 ${ts[0]} ${ts[1]})"/>`;
+  o+=`<polyline points="${poly([[130.62,42.42],[131,42.85],[131.25,43.2]])}" fill="none" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
+  o+=`<polygon points="${poly(KOR)}" fill="var(--land)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/>`;
+  o+=`<ellipse cx="${jj[0]}" cy="${jj[1]}" rx="14" ry="7" fill="var(--land)" stroke="var(--ink)" stroke-width="1.2"/><circle cx="${ul[0]}" cy="${ul[1]}" r="2.5" fill="var(--land)" stroke="var(--ink)"/>`;
+  PK.forEach(k=>{const d=D[k],[lo,la,an]=ANCH[k],[ax,ay]=PR(lo,la),w=1+d.inf/9;
+    if(d.inf>=3){const mx=(ax+hx)/2+(k==='japan'?30:k==='russia'?20:-20),my=(ay+hy)/2;
+      const dx=hx-mx,dy=hy-my,L=Math.hypot(dx,dy),ex=hx-dx/L*14,ey=hy-dy/L*14;
+      o+=`<path d="M${ax} ${ay} Q${mx} ${my} ${ex} ${ey}" fill="none" stroke="${POW[k].c}" stroke-width="${w.toFixed(1)}" stroke-linecap="round" opacity=".8"/>`}
+    o+=`<circle cx="${ax}" cy="${ay}" r="5" fill="${POW[k].c}"/><text x="${ax+(an==='end'?-9:9)}" y="${ay+4}" text-anchor="${an}">${POW[k].n} ${Math.round(d.inf)}</text>`});
+  const route=(pts,st,dash)=>`<polyline points="${poly(pts)}" fill="none" stroke="${st}" stroke-width="${dash?1.5:3}" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linecap="round"/>`;
+  if(done('telegraph'))o+=route([[126.98,37.57],[125.75,39.03],[124.55,40.2]],'var(--blue)','2 3')+route([[126.98,37.57],[128.6,35.87],[129.04,35.1]],'var(--blue)','2 3');
+  const rl=[[126.63,37.47],[126.98,37.57],[125.75,39.03],[124.55,40.2]];
+  if(S.pj.rail)o+=done('rail')?route(rl,'var(--ink)')+route(rl,'var(--land)','4 6'):route(rl,'var(--mute)','5 4');
+  PORTS.forEach(([n,lo,la],k)=>{const [x,yy]=PR(lo,la),on=k<open;
+    o+=`<circle cx="${x}" cy="${yy}" r="${on?5:3}" fill="${on?'var(--red)':'var(--land)'}" stroke="${on?'var(--land)':'var(--mute)'}" stroke-width="1.5"/>`;
+    if(on)o+=`<text x="${x+(lo>128.5?-8:8)}" y="${yy+(n==='인천'?14:4)}" text-anchor="${lo>128.5?'end':'start'}">${n}</text>`});
+  Object.values(CITY).forEach(([n,lo,la])=>{const [x,yy]=PR(lo,la);if(n==='한성')return;o+=`<circle cx="${x}" cy="${yy}" r="2.5" fill="var(--ink)"/><text x="${x+6}" y="${yy-5}">${n}</text>`});
+  if(done('fort')){[[126.45,37.75],[129.04,35.1]].forEach(([lo,la])=>{const [x,yy]=PR(lo,la);o+=`<rect x="${x-4}" y="${yy-12}" width="8" height="6" fill="var(--ink)"/>`})}
+  if(S.mil.navy){const [x,yy]=PR(125.9,37.2);o+=`<path d="M${x-10} ${yy} h20 l-4 5 h-12 z M${x-1} ${yy-9} v9 M${x-1} ${yy-9} l7 4 -7 2" fill="var(--blue)" stroke="var(--blue)" stroke-width="1.5"/>`}
+  o+=`<rect x="${hx-6}" y="${hy-6}" width="12" height="12" fill="var(--ink)" transform="rotate(45 ${hx} ${hy})"/><text class="big" x="${hx+10}" y="${hy-8}">${y>=1897?'한성 (황성)':'한성'}</text>`;
+  const fl=S.mil.troops/10;
+  o+=`<text x="${hx+10}" y="${hy+10}">병력 ${fl.toFixed(1)}만</text>`;
+  $('map').innerHTML=o;
+  $('mapT').textContent=`${y}년의 ${y>=1897?'대한제국':'조선'}`;
+  const ti=maxInf();
+  $('legend').innerHTML=`<span>개항장 <b>${open}곳</b></span><span>군제 <b>${MIL[S.mil.sys].n.split(' (')[0]}</b></span><span>전투력 <b>${army().toFixed(1)}</b></span><span>가장 큰 영향력 <b style="color:${POW[ti].c}">${POW[ti].n} ${Math.round(D[ti].inf)}</b></span>${done('rail')?'<span>철도 <b>개통</b></span>':''}${S.mil.navy?'<span>해군 <b>있음</b></span>':''}`;
+}
+
+function start(d){S=d&&d.e&&d.p&&d.dip&&d.mil&&d.org&&d.cum?d:START();render()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

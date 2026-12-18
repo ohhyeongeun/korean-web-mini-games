@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>금융제국</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 야심찬 경영 시뮬레이션, 증권 시황판처럼 단단하고 빠르게
+   IDEA: 한강 너머 금융가 스카이라인 — 회사가 클수록 본사 빌딩이 솟아오름
+   PICTURE: 노을/밤의 금융가, 가운데 내 본사 타워와 간판, 마지막엔 왕관
+   COLOUR and TYPE: 흰 바탕 + 먹색, 상승 빨강 / 하락 파랑(한국 증시 관례) / Black Han Sans + Noto Sans KR
+   LAYOUT: 상단 시계줄, 스카이라인 히어로, 아래 2단 — 왼쪽 차트·손익·뉴스, 오른쪽 승급·배분·경영 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101216);--ink:light-dark(#16181d,#eceef2);--soft:light-dark(#5d6470,#9aa1ad);--line:light-dark(#e3e5ea,#272b33);--card:light-dark(#f7f7f9,#171a20);--up:light-dark(#d6263b,#ff5f6f);--dn:light-dark(#1f5fd6,#6b98ff);--sky1:light-dark(#ffd2b8,#0b1330);--sky2:light-dark(#ff806f,#3a2352);--bld:light-dark(#2b3040,#06080d);--bld2:light-dark(#4a4f63,#141826);--win:light-dark(#ffe6a6,#ffd36b);--river:light-dark(#3d5284,#0a1328);--hq:#c8102e;--gold:#f2c230}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:12px max(4vw,14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font:400 32px/1.05 "Black Han Sans",sans-serif;margin:0}
+#corp{color:var(--soft);font-weight:500}
+.clock{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#date{font:400 22px "Black Han Sans",sans-serif;min-width:7.5em;white-space:nowrap}
+.b{min-height:44px;padding:6px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;white-space:nowrap}
+.b:hover:not(:disabled){border-color:var(--soft)}
+.b:focus-visible,input:focus-visible{outline:3px solid var(--hq);outline-offset:2px}
+.b:disabled{opacity:.45;cursor:not-allowed}
+.b.pri{background:var(--hq);border-color:var(--hq);color:#fff}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;min-width:44px;border:0;background:var(--card);cursor:pointer;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.snd button{padding:0 12px;white-space:nowrap}
+.snd button[aria-pressed=false]{color:var(--soft)}
+.hero{position:relative;height:clamp(230px,34vw,330px);overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.plate{position:absolute;left:max(4vw,14px);top:16px;padding:12px 18px;border-radius:14px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(6px);max-width:calc(100% - 28px)}
+.plate small{color:var(--soft);font-weight:500}
+#cap{display:block;font:400 clamp(34px,6vw,52px)/1.05 "Black Han Sans",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub2{display:flex;gap:6px 16px;flex-wrap:wrap;font-weight:500;font-size:15px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+#hq{transform-box:fill-box;transform-origin:bottom;animation:rise 1s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{transform:scaleY(.2)}}
+@media(prefers-reduced-motion:reduce){#hq{animation:none}}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;max-width:1240px;margin:0 auto;padding:20px max(4vw,14px) 40px}
+.col{display:grid;gap:18px;align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.card h2{font:400 22px/1.1 "Black Han Sans",sans-serif;margin:0 0 10px}
+.note{color:var(--soft);font-size:14px;margin:6px 0 0}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.req{display:grid;gap:10px;margin:8px 0 12px}
+.req .lab{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.req .lab b{white-space:nowrap}
+.bar{height:10px;border-radius:99px;background:light-dark(#e4e6ec,#262a33);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--hq);border-radius:99px}
+.bar i.ok{background:var(--up)}
+.sl{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.6em;align-items:center;gap:10px;min-height:44px}
+.sl output{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--hq);height:28px}
+.mkt{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;margin-bottom:8px}
+.mkt b{font-variant-numeric:tabular-nums}
+.staff{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.staff:last-child{border:0}
+.staff .nm{font-weight:700}.staff .ds{color:var(--soft);font-size:13px;display:block;font-weight:400}
+.ctr{display:flex;align-items:center;gap:6px}
+.ctr b{min-width:2.4em;text-align:center;font-variant-numeric:tabular-nums}
+.ctr .b{min-width:44px;padding:0}
+.news{list-style:none;margin:0;padding:0;max-height:330px;overflow:auto}
+.news li{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.news time{color:var(--soft);font-size:13px;margin-right:8px;white-space:nowrap}
+.modal{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:16px;background:#0009}
+.modal[hidden]{display:none}
+.box{width:min(520px,100%);max-height:90vh;overflow:auto;background:var(--bg);border-radius:18px;padding:24px;box-shadow:0 20px 60px #0007}
+.box h2{font:400 clamp(28px,5vw,38px)/1.1 "Black Han Sans",sans-serif;margin:0 0 10px}
+.box p{margin:0 0 16px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.box input[type=text]{width:100%;font:inherit;font-size:18px;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:4px 0 16px}
+.crown{display:block;margin:0 auto 8px;width:110px}
+.dfs{border:0;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.dfs legend{font-weight:700;padding:0;margin-bottom:4px}
+.df{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--card)}
+.df input{grid-row:span 2;width:20px;height:20px;accent-color:var(--hq);margin:0}
+.df small{color:var(--soft);font-size:13px}
+.df:has(input:checked){border-color:var(--hq);box-shadow:inset 0 0 0 1px var(--hq)}
+.df:has(input:focus-visible){outline:3px solid var(--hq);outline-offset:2px}
+.stkSum{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 8px;font-size:15px}
+.stkSum b{white-space:nowrap;font-variant-numeric:tabular-nums}
+table.stk{width:100%;border-collapse:collapse;font-size:15px}
+.stk th{text-align:right;font-weight:500;color:var(--soft);font-size:13px;padding:4px 6px;border-bottom:1px solid var(--line)}
+.stk th:first-child{text-align:left}
+.stk td{padding:6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stk td:first-child{text-align:left;white-space:normal}
+.stk td small{display:block;color:var(--soft);font-size:13px}
+.stk tr.own td:first-child b{color:var(--hq)}
+.stk .b{min-height:40px;padding:4px 14px}
+.dlgSpark{display:block;width:100%;height:80px;margin:0 0 12px}
+.grp{border-top:1px solid var(--line);padding:10px 0}
+.grp .btns .b{min-width:72px}
+.gl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;margin-bottom:6px}
+.gl small{color:var(--soft);font-size:13px}
+.tag{display:block;color:var(--soft);font-size:12px}
+#mBtns{margin-top:6px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.col{display:contents}#cStage{order:1}#cRank{order:2}#cChart{order:3}#cStk{order:4}#cBiz{order:5}#cAlloc{order:6}#cStaff{order:7}#cPL{order:8}#cAch{order:9}#cNews{order:10}}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px;border-bottom:1px solid var(--line)}
+.tabs button{min-height:44px;padding:6px 12px;border:0;border-bottom:3px solid transparent;background:none;cursor:pointer;font-weight:700;color:var(--soft)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--hq)}
+.tabs button:focus-visible{outline:3px solid var(--hq);outline-offset:-3px}
+#cBiz h3,.box h3{font-size:16px;margin:14px 0 6px}
+#cBiz .btns{margin:4px 0 12px}
+.b[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sk{display:inline-block;width:56px;height:8px;border-radius:99px;background:light-dark(#e4e6ec,#262a33);overflow:hidden;vertical-align:middle}
+.sk i{display:block;height:100%;background:var(--gold)}
+.form{display:grid;gap:12px;margin:0 0 16px}
+.form label{display:grid;gap:4px;font-weight:700}
+.form select{font:inherit;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.form input[type=text]{margin:0}
+.form fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.form legend{font-weight:700;padding:0;margin-bottom:4px;width:100%}
+.opt{display:flex!important;align-items:center;gap:6px;min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:10px;font-weight:500!important;cursor:pointer}
+.opt:has(input:checked){border-color:var(--hq);box-shadow:inset 0 0 0 1px var(--hq)}
+.opt input{accent-color:var(--hq)}
+.rep{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:600px){.rep{grid-template-columns:1fr}}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:8px}
+.chk input{width:20px;height:20px;accent-color:var(--hq)}
+.box{width:min(580px,100%)}
+.achH{display:flex;justify-content:space-between;align-items:baseline}
+.achH span{font:700 15px "Noto Sans KR",sans-serif;color:var(--soft)}
+.achG{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.ach{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:44px;border:1px solid transparent;border-radius:12px;background:none;cursor:pointer;font-size:13px;line-height:1.25;text-align:center}
+.ach span{word-break:keep-all}
+.ach.off span{color:var(--soft)}
+.ach:hover,.ach.sel{border-color:var(--line);background:var(--bg)}
+.ach:focus-visible{outline:3px solid var(--hq);outline-offset:1px}
+.toast{position:fixed;right:16px;bottom:16px;z-index:10;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);padding:12px 18px 12px 12px;border-radius:16px;background:var(--ink);color:var(--bg);box-shadow:0 14px 40px #0006;transform:translateY(140%);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s;pointer-events:none}
+.toast.show{transform:none;opacity:1}
+.toast small{display:block;font-size:13px;opacity:.75}
+.toast b{display:block;font:400 20px/1.2 "Black Han Sans",sans-serif}
+.toast span{font-size:13px;opacity:.85}
+@media(prefers-reduced-motion:reduce){.toast{transition:opacity .2s;transform:none}}
+.rank td:first-child{text-align:left;font:400 20px "Black Han Sans",sans-serif;width:2.4em}
+.rank td:nth-child(2){text-align:left;white-space:normal}
+.rank th:nth-child(2){text-align:left}
+.rank tr.me td{background:color-mix(in srgb,var(--hq) 12%,transparent)}
+.rank tr.me td:nth-child(2) b{color:var(--hq)}
+@media(max-width:600px){h1{font-size:26px}#date{font-size:18px;min-width:0}.plate{top:10px;padding:10px 12px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--soft);font-size:13px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>금융제국</h1><span id="corp"></span></div>
+  <div class="clock">
+    <b id="date"></b>
+    <button class="b pri" id="play">▶ 진행</button>
+    <div class="seg" role="group" aria-label="속도"><button data-sp="0" aria-pressed="true">1x</button><button data-sp="1" aria-pressed="false">2x</button><button data-sp="2" aria-pressed="false">4x</button></div>
+    <button class="b" id="step">한 달 ▸</button>
+    <div class="seg snd" role="group" aria-label="소리"><button id="sndS" aria-pressed="true">♪ 효과음</button><button id="sndM" aria-pressed="true">♪ 음악</button></div>
+  </div>
+</header>
+<section class="hero">
+  <svg id="city" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" aria-label="금융가 스카이라인과 내 본사"></svg>
+  <div class="plate">
+    <small id="stageNm"></small>
+    <b id="cap"></b>
+    <div class="sub2"><span id="capChg"></span><span id="aumTxt"></span><span id="repTxt"></span><span id="rankTxt"></span></div>
+  </div>
+</section>
+<main class="grid">
+  <div class="col">
+    <section class="card" id="cChart"><h2>자기자본 추이</h2><div class="fig"><svg id="chart"></svg></div><p class="note">세로축은 로그 눈금 · 점은 회사가 다음 단계로 올라선 달</p></section>
+    <section class="card" id="cStk"><h2>개별 종목 매매</h2><div class="stkSum" id="stkSum"></div>
+      <table class="stk stack"><thead><tr><th>종목</th><th>현재가</th><th>지난달</th><th>3년 추이</th><th>보유</th><th>평가손익</th><th>주문</th></tr></thead><tbody id="stkB"></tbody></table>
+      <p class="note">모든 종목은 가상 기업입니다. 개별 종목에 넣지 않은 돈만 자산 배분 비율대로 굴러갑니다. 증권사가 되면 자사 수수료가 면제되고 레버리지만큼 더 살 수 있습니다. 신용 매수는 담보비율 140% 아래로 떨어지면 반대매매, 공매도는 평균 매도가보다 60% 오르면 강제 상환됩니다.</p></section>
+    <section class="card" id="cBiz"><h2 class="achH">사업 포트폴리오 <button class="b" id="repBtn" data-act="report" style="min-height:40px;padding:4px 12px;font-size:14px">결산 보고서</button></h2><div class="tabs" role="tablist" id="bizTabs"></div><div id="bizB"></div></section>
+    <section class="card" id="cPL"><h2>지난달 손익</h2><div id="pl"></div></section>
+    <section class="card" id="cNews"><h2>시장 뉴스</h2><ul class="news" id="news"></ul></section>
+  </div>
+  <div class="col">
+    <section class="card" id="cStage"><h2 id="nextT"></h2><div id="nextBody"></div></section>
+    <section class="card" id="cRank"><h2>금융가 순위</h2><table class="stk rank"><thead><tr><th>순위</th><th>회사</th><th>자기자본</th><th>평판</th></tr></thead><tbody id="rankB"></tbody></table><p class="note" id="rankNote"></p></section>
+    <section class="card" id="cAlloc"><h2>자산 배분</h2>
+      <div class="mkt" id="mkt"></div>
+      <div class="sl"><label for="aS">주식</label><input type="range" id="aS" min="0" max="100" step="5"><output id="oS"></output></div>
+      <div class="sl"><label for="aB">채권</label><input type="range" id="aB" min="0" max="100" step="5"><output id="oB"></output></div>
+      <div class="sl"><label for="aA">대체투자</label><input type="range" id="aA" min="0" max="100" step="5"><output id="oA"></output></div>
+      <div class="sl"><span>현금</span><span></span><output id="oC"></output></div>
+      <div class="sl"><label for="aL">레버리지</label><input type="range" id="aL" min="1" max="3" step=".5"><output id="oL"></output></div>
+      <p class="note" id="allocNote"></p>
+    </section>
+    <section class="card" id="cStaff"><h2>회사 경영</h2><div id="staff"></div><p class="note" id="staffNote"></p></section>
+    <section class="card" id="cAch"><h2 class="achH">업적 <span id="achCnt"></span></h2><div class="achG" id="achB"></div><p class="note" id="achD"></p></section>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mT"><div id="mTop"></div><h2 id="mT"></h2><p id="mP"></p><div id="mExtra"></div><div class="btns" id="mBtns"></div></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const gauss=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())};
+function won(v){const n=Math.abs(v),sg=v<0?'-':'';
+  if(n>=1e12)return sg+(n/1e12).toFixed(n>=1e13?1:2)+'조원';
+  if(n>=1e8)return sg+(n/1e8).toLocaleString('ko-KR',{maximumFractionDigits:n>=1e10?0:1})+'억원';
+  if(n>=1e4)return sg+Math.round(n/1e4).toLocaleString('ko-KR')+'만원';
+  return sg+Math.round(n)+'원'}
+const pct=v=>(v>=0?'▲':'▼')+Math.abs(v*100).toFixed(1)+'%';
+const tone=v=>v>0?'up':v<0?'dn':'';
+
+// ---------- 소리 (Web Audio로 직접 합성, 파일 없음) ----------
+const AU_KEY='fin-empire-audio',AU={ctx:null,on:{sfx:true,bgm:true}};
+try{Object.assign(AU.on,JSON.parse(localStorage.getItem(AU_KEY))||{})}catch(e){}
+const mtof=m=>440*2**((m-69)/12);
+function audioInit(){
+  if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume().catch(()=>{});return}
+  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=AU.ctx=new C();
+    AU.master=c.createGain();AU.master.gain.value=.55;
+    const comp=c.createDynamicsCompressor();AU.master.connect(comp);comp.connect(c.destination);
+    AU.sfxG=c.createGain();AU.sfxG.connect(AU.master);
+    AU.bgmG=c.createGain();AU.bgmG.gain.value=AU.on.bgm?.32:0;AU.bgmG.connect(AU.master);
+    AU.bus=c.createGain();AU.bus.connect(AU.bgmG);
+    const dl=c.createDelay(),fb=c.createGain(),wet=c.createGain();dl.delayTime.value=.34;fb.gain.value=.28;wet.gain.value=.22;
+    AU.bus.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(AU.bgmG);
+    startBgm();
+  }catch(e){AU.ctx=null}
+}
+addEventListener('pointerdown',audioInit,{capture:true});addEventListener('keydown',audioInit,{capture:true});
+function nt(f,t,d,o={}){const c=AU.ctx,os=c.createOscillator(),g=c.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);
+  if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
+  const v=o.vol??.2,a=o.a??.005;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  let n=os;if(o.lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;os.connect(fl);n=fl}
+  n.connect(g);g.connect(o.dest||AU.sfxG);os.start(t);os.stop(t+d+.05)}
+function noise(t,d,o={}){const c=AU.ctx;if(!AU.nb){const b=c.createBuffer(1,c.sampleRate*.5,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;AU.nb=b}
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.nb;f.type=o.ft||'highpass';f.frequency.value=o.f||7000;
+  g.gain.setValueAtTime(o.vol??.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(o.dest||AU.sfxG);s.start(t);s.stop(t+d+.02)}
+const SFX={
+  click:t=>nt(1300,t,.05,{type:'square',vol:.04,lp:3000}),
+  tick:t=>nt(900,t,.07,{type:'triangle',vol:.07}),
+  coin:t=>{nt(mtof(83),t,.09,{type:'square',vol:.07,lp:5000});nt(mtof(88),t+.07,.35,{type:'square',vol:.07,lp:5000})},
+  short:t=>{nt(mtof(76),t,.1,{type:'sawtooth',vol:.06,lp:2500});nt(mtof(71),t+.08,.32,{type:'sawtooth',vol:.06,lp:2000,to:mtof(64)})},
+  alert:t=>{nt(mtof(76),t,.18,{type:'triangle',vol:.16});nt(mtof(81),t+.14,.32,{type:'triangle',vol:.16})},
+  good:t=>{nt(mtof(84),t,.25,{vol:.08});nt(mtof(91),t+.06,.35,{vol:.06})},
+  bad:t=>{nt(120,t,.4,{type:'sawtooth',vol:.1,lp:600,to:70});noise(t,.15,{ft:'lowpass',f:400,vol:.12})},
+  ach:t=>[0,4,7,12,16].forEach((s,i)=>nt(mtof(79+s),t+i*.06,.6,{type:'triangle',vol:.1})),
+  fanfare:t=>{[[67,71,74],[69,72,76],[71,74,79]].forEach((ch,i)=>ch.forEach(m=>nt(mtof(m),t+i*.16,i===2?1:.2,{type:'sawtooth',vol:.05,lp:3000})));nt(mtof(43),t+.32,1,{type:'triangle',vol:.2})},
+  crown:t=>{[67,72,76,79,84].forEach((m,i)=>nt(mtof(m),t+i*.13,.3,{type:'sawtooth',vol:.06,lp:3500}));[72,76,79,84].forEach(m=>nt(mtof(m),t+.7,2,{type:'sawtooth',vol:.045,lp:2500,a:.05}));nt(mtof(48),t+.7,2,{type:'triangle',vol:.22});noise(t+.7,.7,{vol:.05})},
+  over:t=>[67,63,60,55].forEach((m,i)=>nt(mtof(m),t+i*.28,.55,{type:'triangle',vol:.14}))
+};
+const lastS={},GAP={good:600,bad:600};
+function sfx(k){if(!AU.on.sfx||!AU.ctx||AU.ctx.state!=='running')return;const now=performance.now();if(now-(lastS[k]||0)<(GAP[k]||100))return;lastS[k]=now;try{SFX[k](AU.ctx.currentTime+.01)}catch(e){}}
+
+// 배경음악: 강세장엔 장조 재즈 코드, 약세장엔 단조로 바뀝니다
+const BEAT=60/88;
+const PROG={bull:[[48,[60,64,67,71]],[45,[57,60,64,67]],[50,[62,65,69,72]],[43,[55,59,62,65]]],
+            bear:[[45,[57,60,64,67]],[41,[57,60,65,69]],[43,[59,62,67,71]],[40,[56,59,62,64]]]};
+const PENTA={bull:[72,74,76,79,81,84],bear:[69,72,74,76,79,81]};
+let bgmT=0,bar=0,bgmTimer=null;
+function startBgm(){if(bgmTimer)return;bgmT=AU.ctx.currentTime+.1;bgmTimer=setInterval(schedBgm,150)}
+function schedBgm(){const c=AU.ctx;if(!c||c.state!=='running')return;
+  if(bgmT<c.currentTime)bgmT=c.currentTime+.05;
+  if(!AU.on.bgm)return;
+  while(bgmT<c.currentTime+.8){playBar(bgmT,bar++);bgmT+=4*BEAT}}
+function playBar(t,b){const mode=!S||S.bull?'bull':'bear',[root,ch]=PROG[mode][b%4],B=AU.bus;
+  ch.forEach(m=>nt(mtof(m),t,4*BEAT,{type:'triangle',vol:.03,lp:1100,a:.4,dest:B}));
+  [0,2].forEach(k=>{nt(mtof(root-12+(k?7:0)),t+k*BEAT,BEAT*1.4,{type:'triangle',vol:.13,lp:500,dest:B});nt(150,t+k*BEAT,.22,{vol:.18,to:45,dest:B})});
+  for(let e=0;e<8;e++){noise(t+e*BEAT/2,.05,{vol:e%2?.022:.012,dest:B});
+    if(Math.random()<(mode==='bull'?.38:.28)){const sc=PENTA[mode],m=Math.random()<.5?ch[Math.floor(Math.random()*4)]+12:sc[Math.floor(Math.random()*sc.length)];
+      nt(mtof(m),t+e*BEAT/2,BEAT*.9,{type:'sine',vol:.045,lp:2200,a:.02,dest:B})}}
+  if(b%8===7)noise(t+3.5*BEAT,.4,{f:5000,vol:.03,dest:B})}
+function setSnd(k,v){AU.on[k]=v;try{localStorage.setItem(AU_KEY,JSON.stringify(AU.on))}catch(e){}
+  if(k==='bgm'&&AU.bgmG){AU.bgmG.gain.setTargetAtTime(v?.32:0,AU.ctx.currentTime,.3);if(v)bgmT=AU.ctx.currentTime+.1}
+  sndUI()}
+function sndUI(){[['sndS','sfx','효과음'],['sndM','bgm','음악']].forEach(([id,k,l])=>{const b=document.getElementById(id);if(!b)return;b.setAttribute('aria-pressed',AU.on[k]);b.textContent=(AU.on[k]?'♪ ':'')+l+(AU.on[k]?'':' 꺼짐')})}
+
+// 단계별 규칙: req는 해당 단계로 올라가기 위한 조건
+const ST=[
+ {name:'개인투자자',suf:'',fee:0,perf:0,wage:0,rent:0,newM:0,cap:1},
+ {name:'투자자문사',suf:'투자자문',fee:.015,perf:.2,wage:5e6,rent:3e6,newM:1e9,cap:5e11,req:{cap:3e8,rep:0,cost:5e7,seed:5e9}},
+ {name:'자산운용사',suf:'자산운용',fee:.008,perf:.1,wage:1.5e7,rent:1e8,newM:5e9,cap:5e13,req:{cap:5e9,rep:40,cost:2e9,seed:5e10}},
+ {name:'증권사',suf:'증권',fee:.007,perf:0,wage:2.5e7,rent:1e9,newM:3e10,cap:2e14,req:{cap:2e11,rep:60,cost:1e11,seed:0}},
+ {name:'금융지주',suf:'금융그룹',fee:.006,perf:0,wage:4e7,rent:5e9,newM:1e11,cap:1e15,req:{cap:3e12,rep:75,cost:5e11,seed:0}}
+];
+const BR_COST=3e10,BR_UP=5e8;
+// 가상 상장 종목: b=시장 민감도, v=개별 변동성, d=월 기대수익, div=연 배당수익률
+const STOCKS=[
+ {n:'새솔반도체',s:'반도체',k:'semi',p0:72000,b:1.3,v:.08,d:.004,desc:'메모리 반도체 대형주. 수출 경기와 시장을 크게 따라 움직입니다.'},
+ {n:'누리바이오',s:'바이오',k:'bio',p0:38000,b:.8,v:.15,d:.003,desc:'신약 개발사. 임상 결과 하나에 주가가 수십 퍼센트씩 출렁입니다.'},
+ {n:'해오름조선',s:'조선',k:'ship',p0:21000,b:1.1,v:.1,d:.003,desc:'LNG 운반선 강자. 대형 수주 소식에 강합니다.'},
+ {n:'미르로보틱스',s:'로봇',k:'robot',p0:15500,b:1.4,v:.13,d:.004,desc:'산업용 로봇 성장주. 기대가 크고 그만큼 변동도 큽니다.'},
+ {n:'가람에너지',s:'2차전지',k:'batt',p0:240000,b:1.3,v:.12,d:.003,desc:'배터리 소재 기업. 금리와 리콜 이슈에 민감합니다.'},
+ {n:'별빛게임즈',s:'게임',k:'game',p0:54000,b:1,v:.11,d:.002,desc:'모바일 게임 개발사. 신작 흥행 여부가 주가를 좌우합니다.'},
+ {n:'한결식품',s:'식품',k:'food',p0:126000,b:.5,v:.04,d:.001,div:.03,desc:'경기를 덜 타는 방어주. 연 3% 배당.'},
+ {n:'동녘금융',s:'금융',k:'fin',p0:48000,b:.9,v:.05,d:.001,div:.05,desc:'은행 지주사. 금리 인상기에 강하고 연 5% 배당.'},
+ {n:'한빛오피스리츠',s:'리츠',k:'reit',p0:5200,b:.5,v:.035,d:.0005,div:.065,desc:'도심 오피스 빌딩을 담은 상장 리츠. 연 6.5% 배당, 금리가 오르면 약합니다.'},
+ {n:'누리물류리츠',s:'리츠',k:'reit',p0:4800,b:.6,v:.045,d:.001,div:.055,desc:'수도권 물류센터 리츠. 연 5.5% 배당, 전자상거래 성장의 수혜.'}
+];
+const STK_EV=[
+ {i:1,t:'누리바이오, 신약 임상 3상 성공',r:.45},{i:1,t:'누리바이오, 임상 3상 실패',r:-.4},
+ {i:0,t:'새솔반도체, 차세대 메모리 양산 돌입',r:.15},{i:2,t:'해오름조선, LNG선 대규모 수주',r:.18},
+ {i:3,t:'미르로보틱스, 글로벌 완성차 공급 계약',r:.25},{i:3,t:'미르로보틱스, 대규모 유상증자 발표',r:-.15},
+ {i:4,t:'가람에너지, 배터리 화재로 리콜',r:-.22},{i:5,t:'별빛게임즈 신작, 글로벌 흥행',r:.3},
+ {i:5,t:'별빛게임즈, 기대작 출시 연기',r:-.18},{i:6,t:'한결식품, K-푸드 수출 호조',r:.1},{i:7,t:'동녘금융, 역대급 주주환원 발표',r:.08}
+];
+// 경쟁사: style=성장 공격성, tgt=평판이 수렴하는 값, risk=사고 위험
+const RIVALS=[
+ {n:'현무',stage:3,cap:5e11,rep:80,style:.2,tgt:75,risk:.3,d:'60년 전통의 업계 1위. 느리지만 쉽게 무너지지 않습니다.'},
+ {n:'청룡',stage:2,cap:1e10,rep:60,style:.7,tgt:80,risk:.5,d:'엘리트 펀드매니저가 모인 신흥 강자.'},
+ {n:'백호',stage:1,cap:3e8,rep:45,style:1.05,tgt:52,risk:1.6,d:'공격적인 고수익 추구. 사고도 잦습니다.'},
+ {n:'주작',stage:0,cap:1e8,rep:40,style:.9,tgt:70,risk:.8,d:'당신과 같은 해에 시작한 동갑내기 라이벌.'}
+];
+const SG=[.028,.045,.055,.045,.02],RAUM=[0,30,300,200,200];
+const initRivals=()=>RIVALS.map(r=>({n:r.n,stage:r.stage,cap:r.cap,rep:r.rep}));
+const RV=n=>RIVALS.find(r=>r.n===n);
+const rname=r=>r.n+(r.stage?' '+ST[r.stage].suf:' 투자클럽');
+const raum=r=>r.cap*RAUM[r.stage];
+const alive=()=>S.rivals.filter(r=>!r.dead);
+function board(){const L=alive().map(r=>({n:rname(r),st:r.stage,cap:r.cap,rep:r.rep,me:false}));L.push({n:corpName(),st:S.stage,cap:S.cap,rep:S.rep,me:true});return L.sort((a,b)=>b.cap-a.cap)}
+const myRank=()=>board().findIndex(x=>x.me)+1;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const initStk=()=>STOCKS.map(d=>({p:d.p0,h:[d.p0],r:null}));
+const holdVal=()=>Object.entries(S.hold).reduce((a,[i,h])=>a+h.q*S.stk[i].p,0);
+const lev=()=>S.stage>=3?S.lev:1;
+const loanTot=()=>Object.values(S.hold).reduce((a,h)=>a+(h.loan||0),0);
+const shortVal=()=>Object.entries(S.short).reduce((a,[i,h])=>a+h.q*S.stk[i].p,0);
+// 현금 매수 여력: 자기 돈이 들어간 주식 + 공매도 증거금(50%)을 뺀 나머지
+const buyPow=()=>Math.max(0,S.cap*lev()-(holdVal()-loanTot())-shortVal()*.5-tied());
+const creditAvail=()=>Math.max(0,S.cap-loanTot());   // 신용 융자 한도 = 자기자본 100%
+const shortAvail=()=>S.stage<1||S.shortBan>0?0:Math.max(0,S.cap-shortVal()); // 공매도 한도 = 자기자본 100%
+const CR_RATE=.08,SH_FEE=.042,MAINT=1.4,SQZ=1.6;
+function coverAll(why){let n=0;for(const[i,h]of Object.entries(S.short)){S.cap-=h.q*S.stk[i].p*.002;n++}S.short={};if(n)news(`${why}: 공매도 ${n}종목 전량 강제 상환`,-1)}
+const fmtP=v=>Math.round(v).toLocaleString('ko-KR')+'원';
+function spark(h,w=76,ht=24){const lo=Math.min(...h),hi=Math.max(...h),sp=hi-lo||1;
+  return`<svg width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}" aria-hidden="true"><path d="${h.map((v,i)=>(i?'L':'M')+(h.length>1?i/(h.length-1)*(w-2)+1:w/2).toFixed(1)+' '+(ht-2-(v-lo)/sp*(ht-4)).toFixed(1)).join('')}" fill="none" stroke="var(${h[h.length-1]>=h[0]?'--up':'--dn'})" stroke-width="1.8"/></svg>`}
+const KEY='fin-empire-v1';
+let S=null,timer=null,spd=0;const SPEEDS=[900,450,160];
+
+// ---------- 업적 ----------
+const flag=k=>{(S.fl||(S.fl={}))[k]=1};
+const F=k=>s=>!!(s.fl&&s.fl[k]);
+const ACH=[
+ {id:'cap1',n:'첫 1억',d:'자기자본 1억원 달성',t:'b',g:'억',c:s=>s.cap>=1e8},
+ {id:'cap10',n:'10억 클럽',d:'자기자본 10억원 달성',t:'b',g:'十',c:s=>s.cap>=1e9},
+ {id:'cap100',n:'100억 클럽',d:'자기자본 100억원 달성',t:'s',g:'百',c:s=>s.cap>=1e10},
+ {id:'cap1k',n:'1,000억 클럽',d:'자기자본 1,000억원 달성',t:'s',g:'千',c:s=>s.cap>=1e11},
+ {id:'cap1t',n:'조 단위 사나이',d:'자기자본 1조원 달성',t:'g',g:'조',c:s=>s.cap>=1e12},
+ {id:'cap10t',n:'10조의 위엄',d:'자기자본 10조원 달성',t:'g',g:'萬',c:s=>s.cap>=1e13},
+ {id:'st1',n:'간판을 걸다',d:'투자자문사 설립',t:'b',g:'문',c:s=>s.stage>=1},
+ {id:'st2',n:'펀드의 주인',d:'자산운용사 인가',t:'s',g:'운',c:s=>s.stage>=2},
+ {id:'st3',n:'증권가 입성',d:'증권사 인가',t:'s',g:'증',c:s=>s.stage>=3},
+ {id:'st4',n:'그룹 회장님',d:'금융지주 설립',t:'g',g:'지',c:s=>s.stage>=4},
+ {id:'king',n:'금융제국의 왕',d:'금융지주 설립 후 자기자본 1위',t:'g',g:'王',c:s=>s.won},
+ {id:'fast',n:'속전속결',d:'10년 안에 증권사 인가',t:'g',g:'速',c:F('fast')},
+ {id:'trade',n:'첫 주문',d:'개별 종목을 처음 매수하거나 공매도',t:'b',g:'첫',c:F('trade')},
+ {id:'dbl',n:'따블',d:'보유 종목 수익률 +100% 달성',t:'s',g:'倍',c:s=>Object.entries(s.hold).some(([i,h])=>s.stk[i].p>=h.avg*2)},
+ {id:'big',n:'인생 한 방',d:'한 번의 청산으로 자기자본 20% 이상 실현 이익',t:'s',g:'방',c:F('big')},
+ {id:'shortWin',n:'하락에 베팅',d:'공매도 한 번으로 1억원 이상 이익',t:'s',g:'숏',c:F('shortWin')},
+ {id:'div',n:'배당 생활자',d:'한 달 배당금 1,000만원 이상',t:'b',g:'당',c:F('div')},
+ {id:'margin',n:'반대매매의 쓴맛',d:'신용 반대매매를 당하다',t:'b',g:'쓴',c:F('margin')},
+ {id:'squeeze',n:'숏 스퀴즈 희생양',d:'공매도 강제 상환을 당하다',t:'b',g:'압',c:F('squeeze')},
+ {id:'crisis',n:'위기를 기회로',d:'금융위기가 터진 달에 자기자본 증가',t:'g',g:'機',c:F('crisis')},
+ {id:'aum1t',n:'1조 펀드',d:'수탁고 1조원 달성',t:'s',g:'託',c:s=>aumTot()>=1e12},
+ {id:'aum100t',n:'100조 운용',d:'수탁고 100조원 달성',t:'g',g:'託',c:s=>aumTot()>=1e14},
+ {id:'rep90',n:'존경받는 금융인',d:'평판 90 이상',t:'s',g:'德',c:s=>s.rep>=90},
+ {id:'team',n:'대기업',d:'직원 50명 이상',t:'s',g:'人',c:s=>s.mgr+s.sales+s.comp>=50},
+ {id:'br20',n:'전국 지점망',d:'지점 20개 이상',t:'s',g:'점',c:s=>s.br>=20},
+ {id:'rank1',n:'업계 1위',d:'금융가 순위 1위',t:'g',g:'1',c:s=>myRank()===1},
+ {id:'rival',n:'동갑내기를 넘어',d:'자기자본으로 주작을 추월',t:'b',g:'雀',c:s=>{const r=s.rivals.find(r=>r.n==='주작');return s.t>0&&(!r||r.dead||s.cap>r.cap)}},
+ {id:'acq',n:'먹고 먹히는',d:'경쟁사를 인수',t:'s',g:'倂',c:F('acq')},
+ {id:'refuse',n:'독립 선언',d:'거대 경쟁사의 인수 제안을 거절',t:'b',g:'獨',c:F('refuse')},
+ {id:'clean',n:'원칙 경영',d:'불완전판매 고객에게 자진 보상',t:'b',g:'正',c:F('clean')},
+ {id:'decade',n:'10년 근속',d:'게임 시간 10년 버티기',t:'b',g:'年',c:s=>s.t>=120},
+ {id:'hardKing',n:'가시밭길의 왕',d:'어려움 난이도에서 금융제국의 왕 등극',t:'g',g:'難',c:s=>s.won&&s.diff===2},
+ {id:'fund1',n:'첫 펀드',d:'펀드 모집에 성공해 운용 시작',t:'b',g:'募',c:F('fund1')},
+ {id:'etf1',n:'상장 데뷔',d:'첫 ETF 상장',t:'b',g:'E',c:F('etf1')},
+ {id:'etf1t',n:'국민 ETF',d:'ETF 하나의 설정액 1조원 달성',t:'g',g:'國',c:s=>s.funds.some(f=>f.kind==='ETF'&&f.aum>=1e12)},
+ {id:'fund10',n:'상품 라인업',d:'펀드·ETF·리츠 10개 동시 운용',t:'s',g:'列',c:s=>s.funds.filter(f=>f.status==='운용').length>=10},
+ {id:'bank',n:'은행장',d:'인터넷전문은행 설립',t:'g',g:'銀',c:s=>!!s.bank},
+ {id:'bank10t',n:'예금 10조',d:'은행 예금 10조원 달성',t:'g',g:'預',c:s=>s.bank&&s.bank.dep>=1e13},
+ {id:'global',n:'글로벌 진출',d:'미국 또는 일본에 해외 법인 설립',t:'s',g:'外',c:s=>s.sub.us+s.sub.jp>0},
+ {id:'global2',n:'뉴욕과 도쿄',d:'미국·일본 법인 모두 설립',t:'g',g:'球',c:s=>s.sub.us&&s.sub.jp},
+ {id:'fxWin',n:'환율의 신',d:'해외투자로 한 달 100억원 이상 이익',t:'s',g:'換',c:F('fxWin')},
+ {id:'landlord',n:'건물주',d:'부동산 첫 매입',t:'b',g:'樓',c:s=>s.re.length>0},
+ {id:'tower',n:'랜드마크의 주인',d:'랜드마크 타워 보유',t:'g',g:'塔',c:s=>s.re.some(r=>r.k==='tower')},
+ {id:'bondK',n:'채권왕',d:'채권·금 보유 1,000억원 이상',t:'s',g:'債',c:s=>Object.values(s.bd).reduce((a,v)=>a+v,0)>=1e11},
+ {id:'star',n:'스타 영입',d:'이름 있는 스타 매니저 첫 영입',t:'b',g:'星',c:s=>s.stars.length>0},
+ {id:'star10',n:'전설의 매니저',d:'실력 10의 스타 매니저 보유',t:'g',g:'傳',c:s=>s.stars.some(x=>x.sk>=10)},
+ {id:'scn_fx',n:'외환 대란 생존',d:'시나리오 「외환 대란」 클리어',t:'g',g:'97',c:F('scn_fx')},
+ {id:'scn_it',n:'버블을 넘어',d:'시나리오 「IT 버블」 클리어',t:'g',g:'00',c:F('scn_it')},
+ {id:'scn_cr',n:'신용 붕괴 생존',d:'시나리오 「신용 붕괴」 클리어',t:'g',g:'08',c:F('scn_cr')},
+ {id:'hardFast',n:'역경의 질주',d:'어려움 난이도에서 15년 안에 금융지주 설립',t:'g',g:'疾',c:s=>s.diff===2&&s.stage>=4&&s.t<=180}
+];
+const ACH_KEY='fin-empire-ach';let GA={};try{GA=JSON.parse(localStorage.getItem(ACH_KEY))||{}}catch(e){}
+const TIER={b:['#d39a5c','#8a5326'],s:['#dfe4ea','#7d8796'],g:['#f6cd45','#9a7000']};
+function medal(a,st){const[c0,c1]=st==='off'?['var(--line)','var(--soft)']:TIER[a.t];
+  return`<svg viewBox="0 0 48 58" width="44" height="53" aria-hidden="true" style="${st==='past'?'opacity:.6':st==='off'?'opacity:.3':''}"><path d="M13 0h9l5 16h-9zM35 0h-9l-5 16h9z" fill="${st==='off'?'var(--line)':'var(--hq)'}"/><circle cx="24" cy="35" r="20" fill="${c0}" stroke="${c1}" stroke-width="3"/><circle cx="24" cy="35" r="14.5" fill="none" stroke="${c1}" stroke-opacity=".45"/><text x="24" y="41.5" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="17" fill="${c1}">${a.g}</text></svg>`}
+const tq=[];let tBusy=false;
+function toast(a){tq.push(a);if(!tBusy)nextToast()}
+function nextToast(){const a=tq.shift();if(!a){tBusy=false;return}tBusy=true;const el=$('toast');
+  el.innerHTML=medal(a,'on')+`<div><small>업적 달성</small><b>${a.n}</b><span>${a.d}</span></div>`;el.classList.add('show');sfx('ach');
+  setTimeout(()=>{el.classList.remove('show');setTimeout(nextToast,400)},3200)}
+function checkAch(){if(!S||S.over&&!S.won)return;S.ach=S.ach||{};let got=false;
+  for(const a of ACH){if(S.ach[a.id]!=null)continue;let ok=false;try{ok=a.c(S)}catch(e){}
+    if(ok){S.ach[a.id]=S.t;got=true;if(!GA[a.id])GA[a.id]={d:dateOf(S.t),n:S.name};news(`업적 달성: ${a.n}`,1);toast(a)}}
+  if(got)try{localStorage.setItem(ACH_KEY,JSON.stringify(GA))}catch(e){}}
+let achSel=null;
+function renderAch(){const A=S.ach||{},n=ACH.filter(a=>A[a.id]!=null).length;
+  $('achCnt').textContent=`${n} / ${ACH.length}`;
+  $('achB').innerHTML=ACH.map(a=>{const st=A[a.id]!=null?'on':GA[a.id]?'past':'off';return`<button class="ach ${st}${achSel===a.id?' sel':''}" data-a="${a.id}" aria-label="${a.n}">${medal(a,st)}<span>${a.n}</span></button>`}).join('');
+  const a=ACH.find(x=>x.id===achSel);
+  $('achD').innerHTML=a?`<b>${a.n}</b> — ${a.d}<br><small>${A[a.id]!=null?dateOf(A[a.id])+' 달성':GA[a.id]?`이전 게임에서 달성 (${esc(GA[a.id].n)}, ${GA[a.id].d})`:'아직 달성하지 못했습니다.'}</small>`:'배지를 누르면 달성 조건이 보입니다. 흐린 배지는 이전 게임에서 딴 것입니다.'}
+
+// 난이도: cap=종잣돈, sal=월급, riv=경쟁사 성장 배수, risk=사고·제재 확률 배수, drift=시장 월 기대수익 가감, bull=강세장 지속성
+const DIFF=[
+ {n:'쉬움',cap:1e8,sal:5e6,riv:.75,risk:.6,drift:.002,inc:1.15,d:'종잣돈 1억 · 월급 500만 · 수수료·고객 유입 +15% · 경쟁사 느림 · 사고 적음 · 시장 우호적'},
+ {n:'보통',cap:5e7,sal:4e6,riv:1,risk:1,drift:0,inc:1,d:'종잣돈 5,000만 · 월급 400만 · 기본 설정'},
+ {n:'어려움',cap:3e7,sal:3e6,riv:1.4,risk:1.6,drift:-.002,inc:.8,d:'종잣돈 3,000만 · 월급 300만 · 수수료·고객 유입 −20% · 경쟁사 빠름 · 사고 잦음 · 시장 험난'}
+];
+const D=()=>DIFF[S.diff??1];
+function fresh(name,diff=1){const c0=DIFF[diff].cap;return{name,diff,t:0,cap:c0,rep:45,stage:0,aum:0,mgr:0,sales:0,comp:0,br:0,lev:1,alloc:{s:50,b:30,a:0},idx:2500,bull:true,hist:[{t:0,c:c0,st:0}],stk:initStk(),hold:{},short:{},shortBan:0,ach:{},fl:{},rivals:initRivals(),war:null,news:[],pl:{},mk:null,won:false,over:false,
+  mac:initMac(),bd:{},re:[],ov:{us:0,jp:0},hedge:{},sub:{us:0,jp:0},stars:[],cand:[],funds:[],sret:{},bank:null,scn:null,scnDone:null,y0:2027,repOn:true,yr:null,lastRep:null}}
+function corpName(){return S.name+(ST[S.stage].suf?' '+ST[S.stage].suf:'')}
+function dateOf(t){return`${(S&&S.y0||2027)+Math.floor(t/12)}년 ${t%12+1}월`}
+function news(txt,tn){S.news.unshift({d:dateOf(S.t),txt,tn});if(tn<0)sfx('bad');else if(tn>0)sfx('good');S.news.length=Math.min(S.news.length,40)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const MKT_EV=[
+ {p:.025,t:'한국은행 기준금리 전격 인상',f:m=>{m.dr=.5;m.rateNews=1;m.s-=.03;m.b-=.015;m.sec.fin=.05;m.sec.bio=-.05;m.sec.batt=-.04}},
+ {p:.025,t:'한국은행 기준금리 인하 단행',f:m=>{m.dr=-.5;m.rateNews=1;m.s+=.025;m.b+=.012;m.sec.bio=.06;m.sec.robot=.04;m.sec.fin=-.03}},
+ {p:.025,t:'반도체 수출 사상 최대… 대형주 랠리',f:m=>{m.s+=.04;m.sec.semi=.08}},
+ {p:.02,t:'외국인 투자자 대규모 순매도',f:m=>{m.s-=.05;m.sec.semi=-.03}},
+ {p:.008,t:'금융당국, 공매도 6개월 전면 금지',f:m=>{m.s+=.02;S.shortBan=6;coverAll('공매도 금지')}},
+ {p:.015,t:'부동산 PF 부실 우려 확산',f:m=>{m.a-=.06;m.s-=.015;m.sec.fin=-.07}},
+ {p:.015,t:'정부, 로봇·AI 산업 육성책 발표',f:m=>{m.sec.robot=.12;m.sec.semi=.03}},
+ {p:.015,t:'세계 해운 운임 급등, 선박 발주 붐',f:m=>{m.sec.ship=.1}},
+ {p:.015,t:'연기금, 국내 주식 비중 확대 발표',f:m=>{m.s+=.025}},
+ {p:.004,t:'글로벌 금융위기 발발! 증시 폭락',f:m=>{m.s-=.18;m.a-=.08;m.b+=.01;S.bull=false;m.crisis=1}}
+];
+
+const RIVAL_CH=[
+ {w:s=>s.stars&&s.stars.some(x=>x.loy<35),make:s=>poachCh(s.stars.filter(x=>x.loy<35).sort((a,b)=>a.loy-b.loy)[0])},
+ {w:s=>s.stage>=1&&!s.war&&alive().some(r=>r.stage>=1),make:s=>{const r=pick(alive().filter(r=>r.stage>=1));return{t:`${rname(r)}의 수수료 인하 공세`,p:`${rname(r)}이(가) 보수를 대폭 낮추며 고객을 빼앗으려 합니다. 맞대응하면 12개월간 운용보수가 25% 줄고, 무시하면 12개월간 신규 자금 유입이 40% 줄어듭니다.`,o:[['맞대응한다',()=>{S.war={m:12,mode:'match',by:r.n};news(`${r.n}와 수수료 전쟁 돌입`,-1)}],['무시한다',()=>{S.war={m:12,mode:'ignore',by:r.n};news(`${r.n}의 저가 공세에 고객 일부 이탈`,-1)}]]}}},
+ {w:s=>s.stage>=1&&s.mgr>=2&&alive().some(r=>r.stage>=1),make:s=>{const r=pick(alive().filter(r=>r.stage>=1)),c=ST[s.stage].wage*12;return{t:`${rname(r)}의 인재 빼가기`,p:`${rname(r)}이(가) 우리 핵심 운용역에게 거액 연봉을 제시했습니다. 붙잡으려면 특별 보너스 ${won(c)}이 듭니다.`,o:[['보너스로 붙잡는다',()=>{S.cap-=c;news('핵심 운용역 잔류 확정',0)}],['보내준다',()=>{S.mgr--;r.rep=clamp(r.rep+2,0,100);news(`운용역 1명이 ${r.n}(으)로 이직`,-1)}]]}}},
+ {w:s=>s.stage>=1&&alive().some(r=>r.stage>=1),make:s=>{const r=pick(alive().filter(r=>r.stage>=1));r.rep=clamp(r.rep-15,0,100);r.cap*=.93;const c=Math.max(1e7,s.cap*.01),g=raum(r)*.08;return{t:`${rname(r)} 횡령 사고`,p:`${rname(r)}에서 대형 횡령 사고가 터져 고객들이 이탈하고 있습니다. ${won(c)}을 들여 고객 유치 캠페인을 하면 수탁고 약 ${won(g)}를 끌어올 수 있습니다.`,o:[['유치 캠페인',()=>{S.cap-=c;S.aum+=g;S.rep=clamp(S.rep+1,0,100);news(`${r.n} 이탈 고객 ${won(g)} 유치`,1)}],['지켜본다',()=>news(`${r.n} 사태를 관망했습니다`,0)]]}}},
+ {w:s=>s.stage>=2&&alive().some(r=>r.stage>=1&&r.stage<=s.stage&&r.cap<s.cap*.4),make:s=>{const r=alive().filter(r=>r.stage>=1&&r.stage<=s.stage&&r.cap<s.cap*.4).sort((a,b)=>b.cap-a.cap)[0],pr=r.cap*1.4,g=raum(r);return{t:`${rname(r)} 인수 기회`,p:`경영난에 빠진 ${rname(r)}을(를) ${won(pr)}에 인수할 수 있습니다. 순자산 ${won(r.cap)}과 수탁고 ${won(g)}, 직원(운용역·영업 각 2명)을 흡수하고 경쟁자 하나가 사라집니다.`,o:[['인수한다',()=>{S.cap-=pr-r.cap;S.aum+=g;S.mgr+=2;S.sales+=2;S.rep=clamp(S.rep+3,0,100);r.dead='인수됨';flag('acq');news(`${r.n} 인수 완료! 경쟁사 흡수`,1)}],['패스',()=>news(`${r.n} 인수를 포기했습니다`,0)]]}}},
+ {w:s=>s.stage>=1&&s.stage<4&&alive().some(r=>r.cap>s.cap*8),make:s=>{const r=alive().sort((a,b)=>b.cap-a.cap)[0],pr=s.cap*1.6;return{t:`${rname(r)}의 인수 제안`,p:`${rname(r)}이(가) 당신 회사를 ${won(pr)}에 사겠다고 합니다. 받아들이면 부자로 은퇴하지만 게임은 끝납니다.`,o:[['독립을 지킨다',()=>{S.rep=clamp(S.rep+1,0,100);flag('refuse');news(`${r.n}의 인수 제안 거절, "우리 길을 간다"`,0)}],['회사를 판다',()=>{S.over=true;setPlay(false);save();setTimeout(()=>modal({t:'회사를 매각했습니다',p:`${esc(rname(r))}에 ${won(pr)}을 받고 회사를 넘겼습니다. 왕좌는 놓쳤지만 넉넉한 은퇴입니다. (${Math.floor(S.t/12)}년 ${S.t%12}개월)`,o:[['새 게임',()=>startScreen(true)]]}),0)}]]}}}
+];
+const CHOICES=[
+ {w:s=>s.stage===0,make:s=>{const amt=s.cap*.2;return{t:'비상장 주식 투자 제안',p:`대학 동기가 창업한 스타트업 '누리랩'이 투자자를 찾습니다. 자기자본의 20%(${won(amt)})를 넣을까요? 대박 아니면 쪽박입니다.`,o:[['투자한다',()=>{if(Math.random()<.3){S.cap+=amt*3;news(`누리랩 후속 투자 유치! 지분 가치 4배, ${won(amt*3)} 이익`,1)}else{S.cap-=amt*.7;news(`누리랩 경영난으로 ${won(amt*.7)} 손실`,-1)}}],['거절한다',()=>news('스타트업 투자 제안을 거절했습니다',0)]]}}},
+ {w:s=>s.stage>=1,make:s=>{const c=ST[s.stage].wage*24;return{t:'스타 펀드매니저 영입 기회',p:`경쟁사의 스타 매니저가 이직을 고민 중입니다. 계약금 ${won(c)}을 주면 운용역 1명과 평판 +4를 얻습니다.`,o:[['영입한다',()=>{S.cap-=c;S.rep=clamp(S.rep+4,0,100);if(S.stars.length<starCap()){const x=mkStar();x.sk=+Math.min(10,x.sk+1.5).toFixed(1);x.sal=Math.round(fairSal(x.sk));S.stars.push(x);news(`스타 매니저 ${x.n}(실력 ${x.sk}) 영입으로 업계 주목`,1)}else{S.mgr++;news('스타 펀드매니저 영입으로 업계 주목',1)}}],['넘긴다',()=>news('스타 매니저는 다른 회사로 갔습니다',0)]]}}},
+ {w:s=>s.stage>=1,make:s=>{const c=Math.max(1e7,s.aum*.002);return{t:'불완전판매 의혹 보도',p:`한 영업직원이 위험을 제대로 설명하지 않고 상품을 팔았다는 민원이 들어왔습니다. 자진 보상하면 ${won(c)}이 들지만 평판이 오릅니다.`,o:[['자진 보상',()=>{S.cap-=c;flag('clean');S.rep=clamp(S.rep+3,0,100);news('고객 자진 보상… "신뢰 경영" 호평',1)}],['버틴다',()=>{if(Math.random()<.5)news('민원은 조용히 잦아들었습니다',0);else{const f=S.cap*.05;S.cap-=f;S.rep=clamp(S.rep-18,0,100);news(`불완전판매 제재! 과징금 ${won(f)}, 평판 급락`,-1)}}]]}}},
+ {w:s=>s.stage>=2,make:s=>{const c=s.cap*.01,pr=clamp(s.rep/130+Math.min(s.mgr,20)*.006,.05,.9),g=ST[s.stage].newM*40;return{t:'국민 연기금 위탁운용사 입찰',p:`대형 연기금이 ${won(g)} 규모의 위탁운용사를 뽑습니다. 입찰 준비에 ${won(c)}이 들고, 선정 확률은 약 ${Math.round(pr*100)}%입니다.`,o:[['입찰 참여',()=>{S.cap-=c;if(Math.random()<pr){S.aum+=g;S.rep=clamp(S.rep+5,0,100);news(`연기금 위탁운용사 선정! 수탁고 ${won(g)} 증가`,1)}else news('연기금 입찰에서 탈락했습니다',-1)}],['불참',()=>news('연기금 입찰을 건너뛰었습니다',0)]]}}},
+ {w:s=>s.stage>=3,make:s=>{const pr=clamp(.45+s.rep/250+Math.min(s.mgr,30)*.005,.2,.92),fee=s.cap*rnd(.015,.04),loss=s.cap*rnd(.03,.08);const co=['가온바이오','한울에너지','별빛게임즈','미르로보틱스'][Math.floor(Math.random()*4)];return{t:`${co} IPO 대표 주관 제안`,p:`성공하면 수수료 약 ${won(fee)}, 공모가 흥행에 실패하면 인수 물량 손실 약 ${won(loss)}. 성공 확률 약 ${Math.round(pr*100)}%.`,o:[['주관한다',()=>{if(Math.random()<pr){S.cap+=fee;S.rep=clamp(S.rep+2,0,100);news(`${co} 상장 대박, 주관 수수료 ${won(fee)}`,1)}else{S.cap-=loss;S.rep=clamp(S.rep-6,0,100);news(`${co} 공모 미달… 인수 손실 ${won(loss)}`,-1)}}],['사양한다',()=>news(`${co} 주관을 사양했습니다`,0)]]}}},
+ {w:s=>s.stage>=2&&s.cap>1e10,make:s=>{const pr=s.cap*.25,g=pr*25;return{t:'중소 운용사 인수 제안',p:`매물로 나온 운용사를 ${won(pr)}에 인수하면 수탁고 ${won(g)}와 영업직원 3명을 얻습니다.`,o:[['인수한다',()=>{S.cap-=pr;S.aum+=g;S.sales+=3;news(`운용사 인수 완료, 수탁고 ${won(g)} 편입`,1)}],['패스',()=>news('운용사 인수 제안을 거절했습니다',0)]]}}}
+];
+
+function month(){
+  const s=S,st=ST[s.stage],m={s:0,b:0,a:0,sec:{}};
+  if(Math.random()<.04){s.bull=!s.bull;news(s.bull?'증시, 강세장 진입 신호':'증시, 약세장으로 전환',s.bull?1:-1)}
+  m.s=(s.bull?.011:-.007)+D().drift+gauss()*.045;m.b=.003+gauss()*.008;m.a=.006+gauss()*.018;macroBase(m);
+  let r=Math.random();for(const e of MKT_EV){if(r<e.p){e.f(m);news(e.t,0);break}r-=e.p}
+  if(s.scn!=null&&!s.scnDone)SCN[s.scn].ev(s.t,m,s);
+  macroApply(m);
+  s.idx*=1+m.s;
+  // 개별 종목
+  if(s.shortBan>0&&--s.shortBan===0)news('공매도 금지 해제',0);
+  const hv0=holdVal(),loan0=loanTot(),sv0=shortVal(),td0=tied();let sp=0,dv=0,ssp=0,ff=0;
+  const sn=Math.random()<.09?STK_EV[Math.floor(Math.random()*STK_EV.length)]:null;
+  STOCKS.forEach((d,i)=>{const k=s.stk[i],old=k.p;
+    const r=Math.max(-.6,d.d+d.b*m.s+(m.sec[d.k]||0)+gauss()*d.v+(sn&&sn.i===i?sn.r:0));
+    k.p=Math.max(100,Math.round(old*(1+r)));k.r=k.p/old-1;k.h.push(k.p);if(k.h.length>37)k.h.shift();
+    const q=s.hold[i]?s.hold[i].q:0;sp+=q*(k.p-old);if(d.div)dv+=q*old*d.div/12;
+    const sh=s.short[i];if(sh){ssp+=sh.q*(old-k.p);if(d.div)ssp-=sh.q*old*d.div/12}});
+  if(sn)news(sn.t,sn.r>0?1:-1);
+  // 신용 반대매매 · 공매도 강제 상환
+  for(const[i,h]of Object.entries(s.hold)){const v=h.q*s.stk[i].p;if(h.loan&&v<h.loan*MAINT){ff+=v*.002;delete s.hold[i];flag('margin');news(`${STOCKS[i].n} 담보비율 ${Math.round(v/h.loan*100)}% — 신용 반대매매로 ${h.q.toLocaleString('ko-KR')}주 강제 매도`,-1)}}
+  for(const[i,h]of Object.entries(s.short)){const pr=s.stk[i].p;if(pr>=h.avg*SQZ){ff+=h.q*pr*.002;delete s.short[i];flag('squeeze');news(`${STOCKS[i].n} 급등 — 공매도 ${h.q.toLocaleString('ko-KR')}주 강제 상환 (숏 스퀴즈)`,-1)}}
+  // 경쟁사 성장
+  for(const r of alive()){const d=RV(r.n),nx0=ST[r.stage+1],lim=nx0?nx0.req.cap*2.5:2e13;
+    r.cap*=1+Math.max(-.01,SG[r.stage]*d.style*D().riv*(1-r.cap/lim))+.3*m.s+m.s*d.style*.4+gauss()*.02*(.5+d.style*.5);
+    r.rep=clamp(r.rep+(d.tgt-r.rep)*.02+gauss()*.8,0,100);
+    if(r.stage&&Math.random()<.003*d.risk*r.stage){r.rep=clamp(r.rep-12,0,100);r.cap*=.94;news(`${rname(r)}, 금융당국 제재… 평판 하락`,1)}
+    const nx=ST[r.stage+1];
+    if(nx&&r.cap>=nx.req.cap*1.1&&r.rep>=nx.req.rep){r.cap-=nx.req.cost;r.stage++;news(`경쟁사 ${rname(r)} 출범 — ${ST[r.stage].name} 인가 획득`,-1)}
+    if(r.cap<=0){r.dead='파산';news(`경쟁사 ${r.n}, 파산 선언`,1)}}
+  if(s.war&&--s.war.m<=0){news(`${s.war.by}와의 수수료 전쟁이 끝났습니다`,0);s.war=null}
+  const w={s:s.alloc.s/100,b:s.alloc.b/100,a:s.alloc.a/100};w.c=1-w.s-w.b-w.a;
+  const alpha=.0015*Math.log2(1+s.mgr)+starAlpha()+gauss()*.003;
+  const p=w.s*m.s+w.b*m.b+w.a*m.a+w.c*.0025+alpha,bench=.6*m.s+.4*m.b,ex=p-bench;
+  s.mk={...m,idx:s.idx,p,ex};
+  const L=s.stage>=3?s.lev:1,pl={};
+  const own0=hv0-loan0,allocExp=Math.max(0,s.cap*L-own0-sv0*.5-td0),borrowed=Math.max(0,allocExp+own0+td0-Math.max(0,s.cap));
+  pl['자산배분 투자수익']=allocExp*p;
+  if(hv0)pl['개별 종목 평가손익']=sp;
+  if(dv)pl['배당금']=dv;if(dv>=1e7)flag('div');
+  if(loan0)pl['신용 이자']=-loan0*CR_RATE/12;
+  if(sv0){pl['공매도 손익']=ssp;pl['대차 수수료']=-sv0*SH_FEE/12}
+  if(ff)pl['강제청산 비용']=-ff;
+  if(borrowed>0)pl['차입 이자']=-borrowed*.004;
+  if(s.stage===0)pl['월급']=D().sal;
+  if(s.stage>=1){
+    s.aum*=1+p;
+    pl['운용보수']=s.aum*st.fee/12*D().inc*(s.war&&s.war.mode==='match'?.75:1);
+    if(st.perf&&ex>0)pl['성과보수']=s.aum*ex*st.perf;
+    const room=Math.max(0,1-s.aum/st.cap);
+    const rate=.004+.003*Math.log2(1+s.sales)+(s.rep-50)/4000+clamp(ex*1.5,-.05,.05);
+    const rv=alive().filter(r=>r.stage>=1),avgRep=rv.length?rv.reduce((a,r)=>a+r.rep,0)/rv.length:50;
+    const compF=clamp(.5+.5*s.rep/Math.max(1,avgRep),.7,1.3)*(s.war&&s.war.mode==='ignore'?.6:1);
+    s.compF=compF;
+    const flow=(rate>0?rate*room:rate)*s.aum+s.sales*st.newM*(s.rep/50)*room*compF*D().inc;
+    s.aum=Math.max(0,s.aum+flow);s.flow=flow;
+    pl['인건비']=-(s.mgr+s.sales+s.comp)*st.wage;
+    pl['사무실 임대료']=-st.rent;
+  }
+  if(s.stage>=3&&s.br>0){
+    pl['위탁매매 수수료']=D().inc*s.br*5e4*(.6+s.rep/125)*5e4*(1+Math.abs(m.s)*8);
+    pl['지점 유지비']=-s.br*BR_UP;
+  }
+  bizMonth(m,pl);
+  const tot=Object.values(pl).reduce((a,b)=>a+b,0);
+  s.cap+=tot;yrAdd(pl,tot);if(m.crisis&&tot>0)flag('crisis');s.pl=pl;s.plTot=tot;s.lastP=p;
+  // 금융사고
+  if(s.stage>=1&&Math.random()<s.stage*.015*D().risk/(1+s.comp*.6)){
+    const f=Math.max(1e7,s.cap*rnd(.02,.06));s.cap-=f;s.rep=clamp(s.rep-rnd(8,15),0,100);
+    news(`금융감독원 검사에서 내부통제 위반 적발, 과징금 ${won(f)}`,-1);
+  }
+  s.rep=clamp(s.rep+clamp(ex*60,-2,2)+.12*Math.log2(1+s.comp)-(p<-.05?1.5:0),0,100);
+  s.t++;
+  s.hist.push({t:s.t,c:s.cap,st:s.stage});
+  if(s.cap<=0)return gameOver('파산했습니다','자기자본이 바닥났습니다. 레버리지와 고정비를 조심하세요.');
+  if(s.stage>=1&&s.rep<=0)return gameOver('인가가 취소되었습니다','평판이 0이 되어 금융당국이 영업 인가를 취소했습니다.');
+  if(s.stage===4&&!s.won&&myRank()===1)return crown();
+  let rep=null;if(s.t%12===0){yearly();rep=s.lastRep=buildRep();s.yr=null}
+  if(scnCheck())return;
+  if(rep&&s.repOn!==false){setPlay(false);showRep(rep);save();return}
+  if(Math.random()<.08){const pool=[...CHOICES,...RIVAL_CH].filter(c=>c.w(s));if(pool.length)return choice(pool[Math.floor(Math.random()*pool.length)].make(s))}
+  if(s.t%12===0)save();
+}
+
+// ---------- 화면 ----------
+function city(){
+  const st=S.stage,H=[46,92,140,182,214][st],Wd=[46,90,110,124,136][st],x0=500-Wd/2,base=246;
+  let seed=7;const sr=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  let o=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs><rect width="1000" height="300" fill="url(#sky)"/><circle cx="820" cy="70" r="26" fill="var(--win)" opacity=".85"/>`;
+  for(let layer=0;layer<2;layer++){
+    let x=-10;while(x<1010){const w=30+sr()*50,h=(layer?50:80)+sr()*(layer?90:120);
+      if(!(layer&&x+w>x0-14&&x<x0+Wd+14)){
+        o+=`<rect x="${x.toFixed(0)}" y="${(base-h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="var(${layer?'--bld':'--bld2'})"/>`;
+        if(layer)for(let wy=base-h+8;wy<base-8;wy+=12)for(let wx=x+6;wx<x+w-8;wx+=10)if(sr()<.28)o+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="4" height="6" fill="var(--win)"/>`;
+      }x+=w+4}
+  }
+  let hq=`<g id="hq"><rect x="${x0}" y="${base-H}" width="${Wd}" height="${H}" fill="var(--hq)"/><rect x="${x0+Wd*.72}" y="${base-H}" width="${Wd*.28}" height="${H}" fill="#000" opacity=".22"/><rect x="${x0}" y="${base-H}" width="3" height="${H}" fill="#fff" opacity=".35"/>`;
+  for(let wy=base-H+30;wy<base-10;wy+=13)for(let wx=x0+8;wx<x0+Wd-10;wx+=12)hq+=`<rect x="${wx}" y="${wy}" width="6" height="7" fill="var(--win)" opacity="${(.55+((wx*7+wy*3)%5)/10).toFixed(2)}"/>`;
+  hq+=`<rect x="${x0-6}" y="${base-H-24}" width="${Wd+12}" height="22" rx="4" fill="var(--bld)"/><text x="500" y="${base-H-8}" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="${st?15:11}" fill="#fff">${esc(st?corpName():'내 방')}</text>`;
+  if(st===4)hq+=`<path d="M470 ${base-H-30}l-8-30 22 16 16-26 16 26 22-16-8 30z" fill="var(--gold)" stroke="#a87b00" stroke-width="2"/>`;
+  hq+='</g>';
+  o+=hq+`<rect y="${base}" width="1000" height="${300-base}" fill="var(--river)"/>`;
+  for(let i=0;i<14;i++)o+=`<rect x="${(i*73+20)%1000}" y="${base+10+(i*13)%40}" width="${24+(i*17)%40}" height="2" fill="var(--win)" opacity=".35"/>`;
+  $('city').innerHTML=o;
+}
+
+function drawChart(){
+  const sv=$('chart'),Wc=sv.clientWidth,Hc=sv.clientHeight;if(!Wc)return;
+  const h=S.hist,pad={l:62,r:12,t:10,b:24},narrow=Wc<520;if(narrow)pad.l=52;
+  const vals=h.map(d=>Math.log10(Math.max(1e6,d.c)));
+  let lo=Math.floor(Math.min(...vals)),hi=Math.ceil(Math.max(...vals)+.01);if(hi-lo<2)hi=lo+2;
+  const tN=Math.max(12,h[h.length-1].t);
+  const X=t=>pad.l+(Wc-pad.l-pad.r)*t/tN,Y=v=>pad.t+(Hc-pad.t-pad.b)*(1-(v-lo)/(hi-lo));
+  let o='';
+  for(let k=lo;k<=hi;k++){o+=`<line x1="${pad.l}" x2="${Wc-pad.r}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--line)"/><text x="${pad.l-6}" y="${Y(k)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${won(10**k).replace('원','')}</text>`}
+  const yrs=Math.ceil(tN/12),stepY=Math.max(1,Math.ceil(yrs/(narrow?4:8)));
+  for(let y=0;y<=yrs;y+=stepY)o+=`<text x="${X(y*12)}" y="${Hc-6}" text-anchor="middle" font-size="12" fill="var(--soft)">${(S.y0||2027)+y}</text>`;
+  o+=`<path d="${h.map((d,i)=>(i?'L':'M')+X(d.t).toFixed(1)+' '+Y(vals[i]).toFixed(1)).join('')}" fill="none" stroke="var(--hq)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  for(let i=1;i<h.length;i++)if(h[i].st>h[i-1].st)o+=`<circle cx="${X(h[i].t)}" cy="${Y(vals[i])}" r="5" fill="var(--bg)" stroke="var(--hq)" stroke-width="2.5"/>`;
+  sv.innerHTML=o;
+}
+const chartRO=new ResizeObserver(()=>S&&drawChart());chartRO.observe($('chart'));
+
+const STAFF=[
+ {k:'mgr',n:'운용역',d:'초과수익(알파)과 IPO·입찰 성공률 ↑',min:1},
+ {k:'sales',n:'영업직원',d:'고객 자금 유입 ↑',min:1},
+ {k:'comp',n:'준법감시인',d:'금융사고 위험 ↓, 평판 ↑',min:1},
+ {k:'br',n:'지점',d:`개설 ${won(BR_COST)}, 유지 월 ${won(BR_UP)} · 위탁매매 수수료`,min:3}
+];
+$('staff').innerHTML=STAFF.map(x=>`<div class="staff"><span><span class="nm">${x.n}</span><span class="ds" id="d_${x.k}">${x.d}</span></span><span class="ctr"><button class="b" data-k="${x.k}" data-v="-1" aria-label="${x.n} 줄이기">−</button><b id="n_${x.k}">0</b><button class="b" data-k="${x.k}" data-v="1" aria-label="${x.n} 늘리기">+</button></span></div>`).join('');
+$('staff').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k,v=+b.dataset.v;
+  if(k==='br'&&v>0){if(S.cap<BR_COST*1.2)return;S.cap-=BR_COST;news(`${S.br+1}호 지점 개설`,1)}
+  S[k]=Math.max(0,S[k]+v);sfx('click');render();save()});
+
+function setAlloc(k,v){const a=S.alloc;a[k]=+v;const sum=a.s+a.b+a.a;if(sum>100)a[k]-=sum-100;render();save()}
+$('aS').oninput=e=>setAlloc('s',e.target.value);$('aB').oninput=e=>setAlloc('b',e.target.value);$('aA').oninput=e=>setAlloc('a',e.target.value);
+$('aL').oninput=e=>{S.lev=+e.target.value;render();save()};
+
+function upgrade(){const nx=ST[S.stage+1];if(!nx)return;const r=nx.req;if(S.cap<r.cap||S.rep<r.rep)return;
+  S.cap-=r.cost;S.stage++;sfx('fanfare');if(S.stage===3&&S.t<=120)flag('fast');S.aum+=r.seed;if(S.stage===3)S.br=Math.max(S.br,1);
+  S.hist[S.hist.length-1].st=S.stage;
+  news(`${corpName()} 출범! ${ST[S.stage].name} 인가 획득`,1);city();render();save();
+  if(S.stage===4&&!S.won){if(myRank()===1)crown();else{const top=board()[0];setPlay(false);modal({t:'금융지주 출범!',p:`하지만 아직 ${esc(top.n)}이(가) 더 큽니다. 자기자본 1위에 오르는 순간 금융제국의 왕이 됩니다.`,o:[['계속 경영하기',()=>{}]]})}}}
+function crown(){S.won=true;save();setPlay(false);sfx('crown');
+    modal({top:'<svg class="crown" viewBox="0 0 110 70"><path d="M8 62 0 12l30 22L55 2l25 32 30-22-8 50z" fill="#f2c230" stroke="#a87b00" stroke-width="3"/><circle cx="55" cy="44" r="7" fill="#c8102e"/></svg>',
+      t:'금융제국의 왕 등극!',p:`${dateOf(S.t)}, ${esc(S.name)}은(는) 원룸에서 시작해 ${Math.floor(S.t/12)}년 ${S.t%12}개월 만에 금융지주를 세우고 모든 경쟁사를 제쳤습니다. (난이도: ${D().n}) 대한민국 금융가가 당신의 이름을 기억합니다.`,
+      o:[['계속 경영하기',()=>{}],['새 게임',()=>startScreen(true)]]})}
+
+function render(){
+  const s=S,st=ST[s.stage];
+  $('corp').textContent=`${corpName()} · ${st.name} · ${D().n}`;$('date').textContent=dateOf(s.t);
+  $('stageNm').textContent=`${corpName()} 자기자본`;$('cap').textContent=won(s.cap);
+  const chg=$('capChg');if(s.plTot!=null&&s.t){const r=s.plTot/Math.max(1,s.cap-s.plTot);chg.textContent=`지난달 ${pct(r)}`;chg.className=tone(r)}else{chg.textContent='';}
+  $('aumTxt').textContent=s.stage?`수탁고 ${won(aumTot())}`:'';
+  $('repTxt').textContent=`평판 ${Math.round(s.rep)}`;
+  // 다음 단계
+  const nx=ST[s.stage+1];
+  if(nx){const r=nx.req,okC=s.cap>=r.cap,okR=s.rep>=r.rep;
+    $('nextT').textContent=`다음 목표: ${nx.name}`;
+    $('nextBody').innerHTML=`<div class="req"><div><div class="lab"><span>자기자본 ${won(r.cap)} 이상</span><b>${Math.min(100,Math.floor(s.cap/r.cap*100))}%</b></div><div class="bar"><i class="${okC?'ok':''}" style="width:${clamp(s.cap/r.cap*100,0,100)}%"></i></div></div>`+
+      (r.rep?`<div><div class="lab"><span>평판 ${r.rep} 이상</span><b>${Math.round(s.rep)} / ${r.rep}</b></div><div class="bar"><i class="${okR?'ok':''}" style="width:${clamp(s.rep/r.rep*100,0,100)}%"></i></div></div>`:'')+
+      `</div><button class="b pri" id="upBtn" ${okC&&okR?'':'disabled'}>인가 신청 · 설립비 ${won(r.cost)}</button><p class="note">${['','고객 자금을 맡아 운용보수와 성과보수를 받습니다. 시작 수탁고: 지인 자금 '+won(r.seed)+'.','펀드를 출시하고 대체투자가 열립니다. 시작 수탁고에 기관 위탁 '+won(r.seed)+' 추가.','지점을 열어 위탁매매 수수료를 벌고, 레버리지와 IPO 주관이 열립니다.','금융지주를 세우면 금융제국의 왕이 됩니다.'][s.stage+1]}</p>`;
+    $('upBtn').onclick=upgrade;
+  }else if(!s.won){const top=board().find(x=>!x.me);
+    $('nextT').textContent='마지막 목표: 자기자본 1위';
+    $('nextBody').innerHTML=`<div class="req"><div><div class="lab"><span>1위 ${esc(top.n)} ${won(top.cap)} 추월</span><b>${Math.min(100,Math.floor(s.cap/top.cap*100))}%</b></div><div class="bar"><i style="width:${clamp(s.cap/top.cap*100,0,100)}%"></i></div></div></div><p class="note">금융가 자기자본 1위에 오르는 순간 금융제국의 왕이 됩니다.</p>`;
+  }else{$('nextT').textContent='금융제국 완성';$('nextBody').innerHTML=`<p>${esc(corpName())}은(는) 대한민국 최대의 금융그룹입니다. 자기자본을 계속 키워 보세요.</p>`}
+  // 순위
+  const bd=board(),rk=bd.findIndex(x=>x.me)+1;
+  $('rankTxt').textContent=`금융가 ${rk}위`;
+  $('rankB').innerHTML=bd.map((x,i)=>`<tr class="${x.me?'me':''}"><td data-l="순위">${i+1}</td><td data-l="회사"><b>${esc(x.n)}</b><small>${ST[x.st].name}${x.me?' · 나':''}</small></td><td data-l="자기자본">${won(x.cap)}</td><td data-l="평판">${Math.round(x.rep)}</td></tr>`).join('');
+  const gone=s.rivals.filter(r=>r.dead);
+  $('rankNote').textContent=(gone.length?gone.map(r=>`${r.n}: ${r.dead}`).join(' · ')+' · ':'')+(s.stage?`고객 유치 경쟁력 ×${(s.compF||1).toFixed(2)} (경쟁사 평균보다 평판이 높을수록 ↑)`:'경쟁사보다 평판이 높으면 회사를 세운 뒤 고객 자금이 더 몰립니다.')+(s.war?` · ${s.war.by}와 수수료 전쟁 ${s.war.m}개월 남음`:'');
+  // 배분
+  const a=s.alloc;if(s.stage<2&&a.a){a.a=0}
+  $('aS').value=a.s;$('aB').value=a.b;$('aA').value=a.a;$('aA').disabled=s.stage<2;$('aL').value=s.lev;$('aL').disabled=s.stage<3;if(s.stage<3)s.lev=1;
+  $('oS').textContent=a.s+'%';$('oB').textContent=a.b+'%';$('oA').textContent=a.a+'%';$('oC').textContent=(100-a.s-a.b-a.a)+'%';$('oL').textContent=s.lev.toFixed(1)+'배';
+  $('allocNote').textContent=(s.stage<2?'대체투자는 자산운용사부터, ':'')+(s.stage<3?'레버리지는 증권사부터 열립니다. ':'')+'고객 수익률이 벤치마크(주식 60·채권 40)를 이기면 자금이 몰리고 평판이 오릅니다.';
+  const mk=s.mk;$('mkt').innerHTML=mk?`<span>K-종합지수 <b>${s.idx.toFixed(1)}</b></span><span>주식 <b class="${tone(mk.s)}">${pct(mk.s)}</b></span><span>채권 <b class="${tone(mk.b)}">${pct(mk.b)}</b></span><span>대체 <b class="${tone(mk.a)}">${pct(mk.a)}</b></span><span>내 수익률 <b class="${tone(mk.p)}">${pct(mk.p)}</b></span>`:`<span>K-종합지수 <b>${s.idx.toFixed(1)}</b></span><span>${s.bull?'강세장':'약세장'}</span>`;
+  // 경영
+  for(const x of STAFF){const lock=s.stage<x.min;$('n_'+x.k).textContent=s[x.k];
+    document.querySelectorAll(`button[data-k=${x.k}]`).forEach(b=>{b.disabled=lock||(b.dataset.v==='-1'&&!s[x.k])||(x.k==='br'&&b.dataset.v==='1'&&s.cap<BR_COST*1.2)})}
+  $('staffNote').textContent=s.stage?`1인당 월 인건비 ${won(st.wage)} · 사무실 임대료 월 ${won(st.rent)}`+(s.flow!=null?` · 지난달 자금 유출입 ${s.flow>=0?'+':''}${won(s.flow)}`:''):'투자자문사를 세우면 직원을 뽑을 수 있습니다. 지금은 월급 '+won(D().sal)+'과 투자수익으로 종잣돈을 모으세요.';
+  // 손익
+  const ent=Object.entries(s.pl||{}).filter(([,v])=>Math.abs(v)>=1);
+  $('pl').innerHTML=ent.length?ent.map(([k,v])=>`<div class="row"><span>${k}</span><span class="${tone(v)}">${v>=0?'+':''}${won(v)}</span></div>`).join('')+`<div class="row"><span><b>합계</b></span><span class="${tone(s.plTot)}">${s.plTot>=0?'+':''}${won(s.plTot)}</span></div>`:'<p class="note">한 달이 지나면 손익이 표시됩니다.</p>';
+  renderStk();renderBiz();
+  if(!modalOpen())checkAch();
+  renderAch();
+  $('news').innerHTML=s.news.map(n=>`<li><time>${n.d}</time><span class="${n.tn>0?'up':n.tn<0?'dn':''}">${esc(n.txt)}</span></li>`).join('')||'<li>아직 소식이 없습니다.</li>';
+  drawChart();
+}
+$('achB').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;achSel=achSel===b.dataset.a?null:b.dataset.a;renderAch()});
+
+// ---------- 개별 종목 ----------
+const COLS=['종목','현재가','지난달','3년 추이','보유','평가손익',''];
+const num=q=>q.toLocaleString('ko-KR');
+const sgn=v=>`<span class="${tone(v)}">${v>=0?'+':''}${won(v)}</span>`;
+function renderStk(){
+  const s=S,hv=holdVal(),ln=loanTot(),sv=shortVal();let gain=0;
+  const rows=STOCKS.map((d,i)=>{const k=s.stk[i],h=s.hold[i],sh=s.short[i];
+    const g=(h?h.q*(k.p-h.avg):0)+(sh?sh.q*(sh.avg-k.p):0);gain+=g;
+    const pos=[h?`${num(h.q)}주${h.loan?' <small class="tag">신용 · 담보 '+Math.round(h.q*k.p/h.loan*100)+'%</small>':''}`:'',sh?`<span class="dn">공매도 ${num(sh.q)}주</span>`:''].filter(Boolean).join('<br>');
+    const c=[`<b>${d.n}</b><small>${d.s}${d.div?' · 배당 '+d.div*100+'%':''}</small>`,fmtP(k.p),k.r!=null?`<span class="${tone(k.r)}">${pct(k.r)}</span>`:'-',spark(k.h),pos,(h||sh)?sgn(g):'',`<button class="b" data-i="${i}">매매</button>`];
+    return`<tr class="${h||sh?'own':''}">${c.map((x,j)=>`<td data-l="${COLS[j]}">${x}</td>`).join('')}</tr>`});
+  $('stkB').innerHTML=rows.join('');
+  $('stkSum').innerHTML=`<span>보유 평가액 <b>${won(hv)}</b></span>`+(ln?`<span>신용 융자 <b>${won(ln)}</b></span>`:'')+(sv?`<span>공매도 잔고 <b>${won(sv)}</b></span>`:'')+
+    `<span>평가손익 <b>${sgn(gain)}</b></span><span>현금 매수 가능 <b>${won(buyPow())}</b></span><span>신용 한도 잔여 <b>${won(creditAvail())}</b></span>`+
+    (s.stage<1?'<span>공매도: 투자자문사부터</span>':s.shortBan?`<span class="dn">공매도 금지 ${s.shortBan}개월 남음</span>`:`<span>공매도 한도 잔여 <b>${won(shortAvail())}</b></span>`);
+}
+$('stkB').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b&&S&&!S.over)tradeDlg(+b.dataset.i)});
+function tradeDlg(i){
+  const d=STOCKS[i],k=S.stk[i],h=S.hold[i],sh=S.short[i],bp=buyPow(),free=S.stage>=3;
+  const crMax=Math.min(bp/.4,creditAvail()/.6),shMax=Math.min(shortAvail(),bp/.5);
+  const g=[];
+  if(!sh){
+    if(bp>=k.p)g.push(['현금 매수',`여력 ${won(bp)}`,[['10%',()=>buy(i,bp*.1)],['30%',()=>buy(i,bp*.3)],['최대',()=>buy(i,bp)]]]);
+    if(crMax>=k.p)g.push(['신용 매수',`증거금 40% · 융자 60% · 연 ${CR_RATE*100}% · 최대 ${won(crMax)}`,[['30%',()=>buy(i,crMax*.3,true)],['최대',()=>buy(i,crMax,true)]]]);
+    if(h)g.push(['매도',`${num(h.q)}주 보유${h.loan?' · 신용분 비례 상환':''}`,[['절반',()=>sell(i,Math.ceil(h.q/2))],['전량',()=>sell(i,h.q)]]]);
+  }
+  if(!h){
+    if(shMax>=k.p)g.push(['공매도',`증거금 50% · 대차료 연 ${(SH_FEE*100).toFixed(1)}% · 최대 ${won(shMax)}`,[['30%',()=>shortSell(i,shMax*.3)],['최대',()=>shortSell(i,shMax)]]]);
+    else if(!sh)g.push(['공매도',S.stage<1?'투자자문사 설립 후 기관 자격으로 가능합니다.':S.shortBan?`금융당국 금지 중 (${S.shortBan}개월 남음)`:'한도 또는 증거금이 부족합니다.',[]]);
+    if(sh)g.push(['공매도 상환',`${num(sh.q)}주 · 평균 매도가 ${fmtP(sh.avg)} · 강제 상환가 ${fmtP(sh.avg*SQZ)}`,[['절반',()=>cover(i,Math.ceil(sh.q/2))],['전량',()=>cover(i,sh.q)]]]);
+  }
+  const gl=h?h.q*(k.p-h.avg):0,gs=sh?sh.q*(sh.avg-k.p):0;
+  modal({t:`${d.n}`,p:`${esc(d.s)} · 현재가 <b>${fmtP(k.p)}</b>${k.r!=null?` · 지난달 <span class="${tone(k.r)}">${pct(k.r)}</span>`:''}<br>`+
+    (h?`보유 ${num(h.q)}주 · 평균단가 ${fmtP(h.avg)} · 평가손익 ${sgn(gl)}`+(h.loan?`<br>신용 융자 ${won(h.loan)} · 담보비율 ${Math.round(h.q*k.p/h.loan*100)}% (${MAINT*100}% 아래면 반대매매)`:'')+'<br>':'')+
+    (sh?`공매도 ${num(sh.q)}주 · 평가손익 ${sgn(gs)}<br>`:'')+(!h&&!sh?'포지션이 없습니다.<br>':'')+
+    `<small>수수료 ${free?'면제 (자사 증권사)':'0.015%'} · 매도·공매도 시 거래세 0.18%</small>`,
+    extra:`<svg class="dlgSpark" viewBox="0 0 300 80" preserveAspectRatio="none">${spark(k.h,300,80).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><p class="note" style="margin:0 0 6px">${esc(d.desc)}</p>`,g,o:[['닫기',()=>{}]]});
+}
+const feeR=()=>S.stage>=3?0:.00015;
+function buy(i,amt,credit){
+  const k=S.stk[i],q=Math.floor(amt/(k.p*(1+feeR())));if(q<1)return;
+  const c=q*k.p;S.cap-=c*feeR();
+  const h=S.hold[i]||(S.hold[i]={q:0,avg:0,loan:0});h.avg=(h.avg*h.q+c)/(h.q+q);h.q+=q;
+  if(credit)h.loan=(h.loan||0)+c*.6;flag('trade');
+  sfx('coin');news(`${STOCKS[i].n} ${num(q)}주 ${credit?'신용 ':''}매수 (${won(c)})`,0);
+}
+function sell(i,q){
+  const k=S.stk[i],h=S.hold[i];if(!h)return;q=Math.min(q,h.q);
+  const v=q*k.p,g=q*(k.p-h.avg);S.cap-=v*(feeR()+.0018);
+  if(h.loan)h.loan*=(h.q-q)/h.q;
+  if(g>0&&g>=S.cap*.2)flag('big');
+  h.q-=q;if(!h.q)delete S.hold[i];
+  sfx('coin');news(`${STOCKS[i].n} ${num(q)}주 매도, 실현손익 ${g>=0?'+':''}${won(g)}`,g>0?1:g<0?-1:0);
+}
+function shortSell(i,amt){
+  const k=S.stk[i],q=Math.floor(amt/k.p);if(q<1)return;
+  const v=q*k.p;S.cap-=v*(feeR()+.0018);
+  const sh=S.short[i]||(S.short[i]={q:0,avg:0});sh.avg=(sh.avg*sh.q+v)/(sh.q+q);sh.q+=q;flag('trade');
+  sfx('short');news(`${STOCKS[i].n} ${num(q)}주 공매도 (${won(v)})`,0);
+}
+function cover(i,q){
+  const k=S.stk[i],sh=S.short[i];if(!sh)return;q=Math.min(q,sh.q);
+  const g=q*(sh.avg-k.p);S.cap-=q*k.p*feeR();
+  if(g>=1e8)flag('shortWin');if(g>0&&g>=S.cap*.2)flag('big');
+  sh.q-=q;if(!sh.q)delete S.short[i];
+  sfx('coin');news(`${STOCKS[i].n} 공매도 ${num(q)}주 상환, 실현손익 ${g>=0?'+':''}${won(g)}`,g>0?1:g<0?-1:0);
+}
+
+// ================= 확장: 거시경제 · 채권 · 부동산 · 해외 · 인재 · 펀드/ETF · 은행 · 시나리오 · 연말 결산 =================
+// ---------- 거시경제 ----------
+const initMac=()=>({rate:3,usr:4,usd:1350,jpy:900,us:1000,jp:1000,re:100,gold:100,spr:1.2,tp:0});
+const JPR=.5;
+function yields(M){return{k3:M.rate+.3,k10:M.rate+.8+M.tp,k30:M.rate+1+M.tp*1.3,corp:M.rate+.3+M.spr,ust:M.usr+.4,gold:0}}
+function macroBase(m){
+  m.us=.007+gauss()*.04+.3*(m.s-.004);m.jp=.004+gauss()*.045+.3*(m.s-.004);
+  m.fx=gauss()*.018;m.jfx=gauss()*.022;m.re=.003+gauss()*.009+.3*(m.a-.006);m.gold=.004+gauss()*.035;
+  m.dr=Math.random()<.04?(Math.random()<.5?-.25:.25):0;m.dus=Math.random()<.04?(Math.random()<.5?-.25:.25):0;
+  m.dspr=(1.2-S.mac.spr)*.1+gauss()*.06;m.dtp=-S.mac.tp*.05+gauss()*.05}
+function macroApply(m){const M=S.mac,y0=yields(M);
+  if(m.crisis){m.fx+=.08;m.jfx+=.06;m.gold+=.06;m.re-=.06;m.dspr+=2.5;m.us-=.15;m.jp-=.15;m.dr-=1;m.dus-=1}
+  const r0=M.rate;
+  M.rate=clamp(M.rate+m.dr,.25,25);M.usr=clamp(M.usr+m.dus,0,10);M.spr=clamp(M.spr+m.dspr,.5,12);M.tp=clamp(M.tp+m.dtp,-1,2);
+  const dr=M.rate-r0;
+  if(dr&&!m.rateNews)news(`한국은행 기준금리 ${Math.abs(dr).toFixed(2)}%p ${dr>0?'인상':'인하'} → ${M.rate.toFixed(2)}%`,0);
+  m.re-=dr*.04;m.b-=dr*.02;
+  M.usd*=1+m.fx;M.jpy*=1+m.jfx;M.us*=1+m.us;M.jp*=1+m.jp;M.re*=1+m.re;
+  m.goldK=(1+m.gold)*(1+m.fx)-1;M.gold*=1+m.goldK;
+  const y1=yields(M);m.y0=y0;m.bd={};
+  for(const b of BONDS){if(b.k==='gold'){m.bd.gold=m.goldK;continue}
+    let r=y0[b.k]/1200-b.dur*(y1[b.k]-y0[b.k])/100;if(b.k==='ust')r=(1+r)*(1+m.fx)-1;m.bd[b.k]=r}
+  if(m.crisis&&Math.random()<.35){m.bd.corp-=.08;news('회사채 연쇄 부도 — 회사채 가격 급락',-1)}
+  m.sec.reit=(m.sec.reit||0)+m.re*.8-dr*.06;m.sec.fin=(m.sec.fin||0)+dr*.04}
+
+// ---------- 채권·금 ----------
+const BONDS=[
+ {k:'k3',n:'국고채 3년',dur:2.8,d:'단기 국채. 이자는 적지만 금리 변화에 덜 흔들립니다.'},
+ {k:'k10',n:'국고채 10년',dur:8.5,d:'장기 국채. 금리가 1%p 내리면 약 8.5% 오릅니다.'},
+ {k:'k30',n:'국고채 30년',dur:18,d:'초장기 국채. 금리 하락기엔 대박, 상승기엔 쪽박.'},
+ {k:'corp',n:'회사채 BBB 3년',dur:2.7,d:'국채보다 이자가 높지만 위기 때 부도 위험이 있습니다.'},
+ {k:'ust',n:'미국 국채 10년',dur:8,d:'달러 자산. 위기에 원화가 약해지면 오히려 오릅니다.'},
+ {k:'gold',n:'금 현물',dur:0,d:'이자는 없지만 위기와 달러 강세에 강한 안전자산.'}
+];
+const bondVal=()=>Object.values(S.bd).reduce((a,v)=>a+v,0);
+// ---------- 부동산 ----------
+const PROPS=[
+ {k:'small',n:'꼬마빌딩',p:3e9,y:.035,b:.9,d:'이면도로 5층 근린생활 빌딩'},
+ {k:'shop',n:'상가 건물',p:1.2e10,y:.045,b:1.1,d:'역세권 상가. 경기에 따라 공실이 생깁니다'},
+ {k:'logi',n:'물류센터',p:8e10,y:.055,b:.8,d:'수도권 대형 물류센터. 꾸준한 임대료'},
+ {k:'hotel',n:'호텔',p:3e11,y:.06,b:1.5,d:'관광 경기에 따라 크게 출렁입니다'},
+ {k:'office',n:'오피스 빌딩',p:5e11,y:.045,b:1,d:'도심 A급 오피스'},
+ {k:'tower',n:'랜드마크 타워',p:3e12,y:.04,b:1,d:'도시의 얼굴이 되는 초고층 타워'}
+];
+const reEq=()=>S.re.reduce((a,r)=>a+r.v-r.debt,0);
+const rePrice=P=>P.p*S.mac.re/100;
+const mortR=()=>S.mac.rate+1.5;
+// ---------- 해외 ----------
+const SUBS={us:{n:'미국 법인',c:'뉴욕',cost:2e11,R:8e9,C:3.5e9,fx:'usd',f0:1350,mk:'us'},jp:{n:'일본 법인',c:'도쿄',cost:1e11,R:4e9,C:1.8e9,fx:'jpy',f0:900,mk:'jp'}};
+const subCost=k=>SUBS[k].cost*(1+.5*S.sub[k]);
+const ovVal=()=>S.ov.us+S.ov.jp;
+const tied=()=>bondVal()+reEq()+ovVal();
+// ---------- 스타 매니저 ----------
+const SUR=[...'김이박최정강조윤장임한오서신권황안송류홍'];
+const GIV=['민준','서연','지훈','하은','도윤','수아','현우','지아','준서','예린','태윤','다은','시우','채원','건우','유나','승현','소윤','재원','나연','정우','서진','민재','하린'];
+const SPEC=['주식','채권','해외','대체','퀀트'];
+const fairSal=sk=>ST[Math.max(1,S.stage)].wage*(1+sk*sk/25);
+const starCap=()=>[0,2,4,8,12][S.stage];
+const starOf=id=>id?S.stars.find(x=>x.id===id):null;
+const uid=()=>Math.random().toString(36).slice(2,8);
+function mkStar(){const sk=+clamp(3+S.stage*.8+(S.rep-50)/25+gauss()*1.4,1,9.6).toFixed(1);return{id:uid(),n:pick(SUR)+pick(GIV),sk,sp:pick(SPEC),age:Math.round(rnd(27,50)),sal:Math.round(fairSal(sk)),loy:70,fund:null,tr:-1}}
+function starAlpha(){return S.stars.filter(x=>!x.fund).map(x=>x.sk).sort((a,b)=>b-a).reduce((a,sk,i)=>a+.0004*sk*[1,.6,.4,.3,.2][Math.min(i,4)],0)}
+function retire(x){const f=S.funds.find(f=>f.mgr===x.id);if(f)f.mgr=null;S.stars=S.stars.filter(y=>y!==x)}
+const skBar=sk=>`<span class="sk"><i style="width:${sk*10}%"></i></span> <b>${sk.toFixed(1)}</b>`;
+function poachCh(x){return{t:`${x.n} 매니저 이직 위기`,p:`경쟁사가 ${x.n}(실력 ${x.sk})에게 더 높은 연봉을 제시했습니다. 지금 연봉은 시장 시세보다 낮습니다. 연봉을 30% 올려 붙잡을까요?`,
+  o:[['연봉 30% 인상',()=>{x.sal=Math.round(x.sal*1.3);x.loy=75;news(`${x.n} 매니저 잔류, 연봉 인상`,0)}],['보내준다',()=>{retire(x);news(`${x.n} 매니저, 경쟁사로 이직`,-1)}]]}}
+// ---------- 펀드 · ETF · 리츠 ----------
+const STRATS=[
+ {k:'kos',n:'국내주식',sp:'주식'},{k:'bond',n:'채권',sp:'채권'},{k:'div',n:'배당주',sp:'주식'},{k:'growth',n:'성장주',sp:'주식'},
+ {k:'semi',n:'반도체',sp:'주식'},{k:'bio',n:'바이오',sp:'주식'},{k:'batt',n:'2차전지',sp:'주식'},
+ {k:'us',n:'미국주식',sp:'해외'},{k:'jp',n:'일본주식',sp:'해외'},{k:'gold',n:'금',sp:'대체'},{k:'re',n:'부동산·리츠',sp:'대체'},
+ {k:'lev',n:'코스피 레버리지 2X',sp:'퀀트',etf:1},{k:'inv',n:'코스피 인버스',sp:'퀀트',etf:1}
+];
+const STR=k=>STRATS.find(x=>x.k===k);
+const KINDS={
+ '사모':{lab:'사모펀드 출시',min:1,cost:[0,1e8,3e8,1e9,3e9],fee:[1.5,2,2.5],raise:2,tgt:[[],[2e10,5e10,1e11],[5e10,2e11,5e11],[2e11,5e11,1e12],[5e11,1e12,3e12]]},
+ '공모':{lab:'공모펀드 출시',min:2,cost:[0,0,5e8,2e9,5e9],fee:[.6,1,1.5],raise:3,tgt:[[],[],[3e10,1e11,3e11],[1e11,5e11,1e12],[5e11,1e12,3e12]]},
+ 'ETF':{lab:'ETF 상장',min:2,cost:[0,0,1e9,3e9,5e9],fee:[.07,.2,.45],seed:[0,0,5e10,2e11,5e11]},
+ '리츠':{lab:'리츠 상장',min:2,cost:[0,0,1e9,3e9,5e9],fee:[.5,.8,1.2],raise:3,tgt:[[],[],[5e10,2e11,5e11],[2e11,5e11,1e12],[5e11,1e12,3e12]]}
+};
+const STYLES=['안정형','중립형','공격형'],FEEL=['낮음','보통','높음'];
+const fundCap=()=>[0,2,6,15,30][S.stage];
+const aumTot=()=>S.aum+S.funds.reduce((a,f)=>a+(f.status==='운용'?f.aum:0),0);
+const hot=k=>(S.sret[k]||[]).slice(-6).reduce((a,v)=>a+v,0);
+function stratRet(m){const r=i=>S.stk[i].r||0;
+  return{kos:m.s,bond:m.b,div:(r(6)+r(7))/2,growth:(r(0)+r(3)+r(4)+r(5))/4,semi:r(0),bio:r(1),batt:r(4),
+    us:(1+m.us)*(1+m.fx)-1,jp:(1+m.jp)*(1+m.jfx)-1,gold:m.bd.gold,re:m.re+.0045,lev:2*m.s-.0008,inv:-m.s-.0004}}
+// ---------- 은행 ----------
+const BANK={cap:5e11,rep:65,cost:3e11};
+
+// ---------- 매달 처리 ----------
+function bizMonth(m,pl){const s=S,M=s.mac;
+  // 채권·금
+  let bi=0,bv=0;for(const b of BONDS){const v=s.bd[b.k];if(!v)continue;const d=v*m.bd[b.k],c=b.k==='gold'?0:v*m.y0[b.k]/1200;bi+=c;bv+=d-c;s.bd[b.k]=Math.max(0,v+d)}
+  if(bi)pl['채권 이자']=bi;if(bv)pl['채권·금 평가손익']=bv;
+  // 부동산
+  if(s.re.length){let rent=0,rv=0,ri=0,auc=0;
+    for(const r of [...s.re]){const P=PROPS.find(p=>p.k===r.k),d=r.v*m.re*P.b;rv+=d;r.v+=d;
+      rent+=r.v*P.y/12*(s.bull?1:.92)-r.v*.003/12;ri+=r.debt*mortR()/1200;
+      if(r.debt>r.v*.85){auc+=r.v*.1;s.re=s.re.filter(x=>x!==r);news(`${r.n} 담보가치 부족 — 경매로 강제 매각`,-1)}}
+    pl['임대 수익']=rent;pl['부동산 평가손익']=rv;if(ri)pl['부동산 대출 이자']=-ri;if(auc)pl['부동산 경매 손실']=-auc}
+  // 해외 직접 투자
+  let ov=0;for(const k of ['us','jp']){const v=s.ov[k];if(!v)continue;const lr=m[k],fx=k==='us'?m.fx:m.jfx,hc=(k==='us'?M.usr:JPR)-M.rate;
+    const r=s.hedge[k]?lr-hc/1200:(1+lr)*(1+fx)-1;ov+=v*r;s.ov[k]=v*(1+r)}
+  if(ov){pl['해외투자 손익']=ov;if(ov>=1e10)flag('fxWin')}
+  // 해외 법인
+  let sb=0;for(const k in SUBS){const L=s.sub[k];if(!L)continue;const U=SUBS[k],fr=M[U.fx]/U.f0;
+    sb+=L*U.R*fr*(1+Math.abs(m[U.mk])*4)*(s.rep/80)*D().inc-L*U.C*fr}
+  if(sb)pl['해외 법인 손익']=sb;
+  // 스타 매니저
+  if(s.stars.length){pl['스타 매니저 연봉']=-s.stars.reduce((a,x)=>a+x.sal,0);
+    for(const x of [...s.stars]){x.loy=clamp(x.loy+clamp((x.sal/fairSal(x.sk)-1)*20,-3,3)+(s.rep-50)/150,0,100);
+      if(x.loy<10&&Math.random()<.04){retire(x);news(`${x.n} 매니저, 낮은 처우에 불만을 품고 경쟁사로 이직`,-1)}}}
+  // 펀드·ETF
+  const SR=stratRet(m);for(const k in SR){(s.sret[k]||(s.sret[k]=[])).push(SR[k]);if(s.sret[k].length>12)s.sret[k].shift()}
+  let fees=0;
+  for(const f of s.funds){const K=KINDS[f.kind],star=starOf(f.mgr);f.age++;
+    if(f.status==='모집'){const pr=clamp(.12+hot(f.st)*1.5+(s.rep-50)/250+Math.log2(1+s.sales)*.02-(f.fl-1)*.04+(star?star.sk*.008:0),.02,.5)*rnd(.7,1.3)*D().inc;
+      f.got+=f.tgt*pr;
+      if(--f.rm<=0){if(f.got>=f.tgt*.3){f.status='운용';f.aum=f.got;f.age=0;flag('fund1');news(`${f.n} 모집 완료 — ${won(f.got)}로 운용 시작`,1)}
+        else{f.dead=1;s.rep=clamp(s.rep-1,0,100);news(`${f.n} 모집 실패 (${won(f.got)} / 목표 ${won(f.tgt)}) — 설정 취소`,-1)}}
+      continue}
+    const base=SR[f.st],beta=[.8,1,1.25][f.style];
+    let a;if(f.kind==='ETF')a=gauss()*.0006;
+    else{const mt=star?(STR(f.st).sp===star.sp?1.25:star.sp==='퀀트'?.9:.7):0;a=(star?.0006*star.sk*mt:.0004*Math.log2(1+s.mgr))+gauss()*.004*(.6+f.style*.4)}
+    const r=Math.max(-.9,base*beta+a);fees+=f.aum*f.fee/12;
+    f.nav*=1+r-f.fee/12;f.h.push(+f.nav.toFixed(2));if(f.h.length>37)f.h.shift();
+    f.ex=f.ex*.85+(r-base)*12*.15;f.aum*=1+r-f.fee/12;
+    let rate=f.kind==='ETF'?.006+hot(f.st)*.5+(.003-f.fee)*3+((f.st==='lev'||f.st==='inv')?Math.abs(m.s)*.4:0)+(s.rep-50)/5000
+      :.002+f.ex*.06+hot(f.st)*.2+(s.rep-50)/4000+Math.log2(1+s.sales)*.0008-(f.fee-K.fee[1]/100)*.6;
+    if(f.boost>0){rate+=.02;f.boost--}
+    rate=clamp(rate,-.08,.15);if(rate>0)rate*=D().inc*(s.compF||1);
+    const inflow=f.kind==='ETF'?K.seed[Math.max(2,s.stage)]*.015*clamp(1+hot(f.st)*4,0,3):0;
+    f.aum=Math.max(0,f.aum*(1+rate)+inflow);
+    if(f.age%12===0){if(f.ex>.03)s.rep=clamp(s.rep+1,0,100);else if(f.ex<-.05)s.rep=clamp(s.rep-1,0,100)}
+    if(f.aum<1e8&&f.age>6){f.dead=1;news(`${f.n} 설정액 미달로 자동 청산`,-1)}}
+  s.funds=s.funds.filter(f=>!f.dead);
+  for(const x of s.stars)if(x.fund&&!s.funds.some(f=>f.id===x.fund))x.fund=null;
+  if(fees)pl['펀드·ETF 보수']=fees*D().inc;
+  // 은행
+  if(s.bank){const b=s.bank,dr=M.rate+b.off,lr=M.rate+[1.5,2.5,4][b.pol];
+    b.dep=Math.min(5e14,b.dep*(1+clamp(.004+b.off*.012+(s.rep-60)/3000,-.05,.08))+5e10*(s.rep/60)*D().inc);
+    if(s.rep<40&&Math.random()<.04){b.dep*=.7;news('은행 신뢰 하락 — 예금 대량 인출(뱅크런)',-1)}
+    const tgt=Math.min(b.dep*[.65,.8,.95][b.pol],Math.max(0,s.cap)*10);b.loan+=(tgt-b.loan)*.12;
+    const dfl=[.0003,.0006,.0015][b.pol]*(s.bull?1:1.8)*(m.crisis?6:1);b.npl=dfl*12;
+    const nim=b.loan*lr/1200-b.dep*dr/1200+Math.max(0,b.dep-b.loan)*(M.rate-.3)/1200,loss=b.loan*dfl,opx=3e9+b.dep*.0008/12;
+    pl['은행 예대마진']=nim;pl['대손 비용']=-loss;pl['은행 운영비']=-opx;b.last=nim-loss-opx}
+}
+function yearly(){const s=S;
+  for(const x of [...s.stars]){x.age++;x.sk=+clamp(x.sk+rnd(-.15,.45)+(x.fund?.1:0),1,10).toFixed(1);
+    if(x.age>=60&&Math.random()<.5){retire(x);news(`${x.n} 매니저 은퇴`,0)}}
+  if(s.stage>=1)s.cand=[mkStar(),mkStar(),mkStar()]}
+
+// ---------- 연말 결산 ----------
+function yrAdd(pl,tot){const s=S,Y=s.yr||(s.yr={c0:s.cap-tot,rk:myRank(),pl:{}});for(const k in pl)Y.pl[k]=(Y.pl[k]||0)+pl[k]}
+function buildRep(){const s=S,Y=s.yr;if(!Y)return null;const y=(s.y0||2027)+Math.floor((s.t-1)/12);
+  const sum=Object.values(Y.pl).reduce((a,v)=>a+v,0);
+  return{y,c0:Y.c0,c1:s.cap,rk0:Y.rk,rk1:myRank(),aum:s.stage?aumTot():0,pl:Y.pl,other:s.cap-Y.c0-sum,
+    ev:s.news.filter(n=>n.d.startsWith(y+'년')&&n.tn).slice(0,8),ach:ACH.filter(a=>s.ach[a.id]!=null&&s.ach[a.id]>s.t-12).map(a=>a.n)}}
+function showRep(r){if(!r)return;
+  const g=r.c1/Math.max(1,r.c0)-1,ent=Object.entries(r.pl).filter(([,v])=>Math.abs(v)>=1);
+  const inc=ent.filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,5),cost=ent.filter(([,v])=>v<0).sort((a,b)=>a[1]-b[1]).slice(0,5);
+  const rows=a=>a.map(([k,v])=>`<div class="row"><span>${k}</span>${sgn(v)}</div>`).join('')||'<p class="note">없음</p>';
+  modal({t:`${r.y}년 결산 보고서`,p:`자기자본 ${won(r.c0)} → <b>${won(r.c1)}</b> <span class="${tone(g)}">(${pct(g)})</span><br>금융가 순위 ${r.rk0}위 → <b>${r.rk1}위</b>`+(r.aum?` · 수탁고 ${won(r.aum)}`:''),
+    extra:`<div class="rep"><div><h3>주요 수익</h3>${rows(inc)}</div><div><h3>주요 비용</h3>${rows(cost)}</div></div>`+
+      (Math.abs(r.other)>=1?`<p class="note">기타(이벤트·과징금·거래비용 등) ${sgn(r.other)}</p>`:'')+
+      `<h3>올해의 사건</h3><ul class="news">${r.ev.map(n=>`<li><time>${n.d.replace(/^\d+년 /,'')}</time><span class="${n.tn>0?'up':'dn'}">${esc(n.txt)}</span></li>`).join('')||'<li>조용한 한 해였습니다.</li>'}</ul>`+
+      (r.ach.length?`<p><b>올해 달성한 업적</b> · ${r.ach.join(', ')}</p>`:'')+
+      `<label class="chk"><input type="checkbox" id="repOn" ${S.repOn!==false?'checked':''}> 매년 결산 보고서 자동으로 보기</label>`,
+    o:[['확인',()=>{const c=$('repOn');if(c)S.repOn=c.checked}]]})}
+
+// ---------- 시나리오 ----------
+const CROWN='<svg class="crown" viewBox="0 0 110 70"><path d="M8 62 0 12l30 22L55 2l25 32 30-22-8 50z" fill="#f2c230" stroke="#a87b00" stroke-width="3"/><circle cx="55" cy="44" r="7" fill="#c8102e"/></svg>';
+const SCN=[
+ {id:'fx',n:'외환 대란',sub:'1997년 외환위기 모티브',y0:1996,dl:60,start:'자산운용사 · 자기자본 300억원',goal:'자기자본 3,000억원',
+  init:s=>{Object.assign(s,{stage:2,cap:3e10,aum:5e11,rep:60,mgr:4,sales:4,comp:2});Object.assign(s.mac,{rate:12,usd:850,jpy:700})},
+  ev:(t,m,s)=>{
+    if(t===6){m.s-=.05;news('동남아 통화 위기 확산, 국내 증시 불안',-1)}
+    if(t>=9&&t<=13){m.s-=.11;m.fx+=.16;m.jfx+=.08;if(t<11){m.dr+=3;m.rateNews=1}m.dspr+=1;s.bull=false;m.sec.fin=(m.sec.fin||0)-.08;
+      if(t===9)news('대기업 연쇄 부도… 외환보유고 급감, 환율 폭등',-1);if(t===11)news('정부, IMF에 구제금융 신청',-1)}
+    if(t===12){const r=s.rivals.find(r=>r.n==='백호');if(r&&!r.dead){r.dead='파산';news('경쟁사 백호, 외환위기 속 파산',1)}s.rivals.forEach(r=>r.cap*=.7)}
+    if(t>=16&&t<=36){m.s+=.025;m.fx-=.025;if(s.mac.rate>5)m.dr-=1;s.bull=true;if(t===16)news('구조조정 본격화, 외국인 저가 매수 시작',1)}},
+  chk:s=>s.cap>=3e11},
+ {id:'it',n:'IT 버블',sub:'2000년 닷컴 버블 모티브',y0:1999,dl:48,start:'투자자문사 · 자기자본 20억원',goal:'자기자본 100억원',
+  init:s=>{Object.assign(s,{stage:1,cap:2e9,aum:3e10,rep:50,mgr:2,sales:2,comp:1});Object.assign(s.mac,{rate:5,usd:1200})},
+  ev:(t,m,s)=>{
+    if(t<15){m.s+=.015;for(const k of ['semi','robot','game'])m.sec[k]=(m.sec[k]||0)+.07;m.us+=.02;s.bull=true;if(t===0)news('인터넷·IT 열풍! 기술주 폭등세',1);if(t===12)news('기술주 PER 100배… 버블 경고 잇따라',0)}
+    if(t===15)news('IT 버블 붕괴 시작 — 기술주 투매',-1);
+    if(t>=15&&t<27){m.s-=.035;for(const k of ['semi','robot','game'])m.sec[k]=(m.sec[k]||0)-.11;m.us-=.03;s.bull=false;if(t%3===0){m.dr-=.5;m.rateNews=0}}
+    if(t>=33)s.bull=true},
+  chk:s=>s.cap>=1e10},
+ {id:'cr',n:'신용 붕괴',sub:'2008년 글로벌 금융위기 모티브',y0:2007,dl:60,start:'증권사 · 자기자본 3,000억원',goal:'자기자본 3조원 + 금융가 1위',
+  init:s=>{Object.assign(s,{stage:3,cap:3e11,aum:3e12,rep:65,mgr:10,sales:10,comp:4,br:5});Object.assign(s.mac,{rate:5,usd:930,usr:5.25})},
+  ev:(t,m,s)=>{
+    if(t===6){m.us-=.04;news('미국 서브프라임 모기지 부실 경고',-1)}
+    if(t>=13&&t<=18){m.s-=.08;m.us-=.1;m.jp-=.08;m.re-=.04;m.dspr+=.8;m.fx+=.06;m.dr-=.75;m.dus-=.75;s.bull=false;m.sec.fin=(m.sec.fin||0)-.05;
+      if(t===14)news('미국 대형 투자은행 파산! 글로벌 신용 붕괴',-1)}
+    if(t===15){const r=s.rivals.find(r=>r.n==='현무');if(r&&!r.dead){r.cap*=.55;news('현무 증권, 파생상품 손실로 자본 급감',1)}}
+    if(t>=22&&t<=40){m.s+=.025;m.us+=.02;s.bull=true;if(t===22)news('각국 대규모 경기부양책 발표',1)}},
+  chk:s=>s.cap>=3e12&&myRank()===1}
+];
+function scnCheck(){const s=S;if(s.scn==null||s.scnDone)return false;const c=SCN[s.scn];
+  if(c.chk(s)){s.scnDone='clear';flag('scn_'+c.id);setPlay(false);sfx('crown');
+    modal({top:CROWN,t:'시나리오 클리어!',p:`「${c.n}」 목표(${c.goal})를 ${Math.floor(s.t/12)}년 ${s.t%12}개월 만에 달성했습니다.`,o:[['자유 경영으로 계속',()=>{}],['새 게임',()=>startScreen(true)]]});return true}
+  if(s.t>=c.dl){s.scnDone='fail';setPlay(false);sfx('over');
+    modal({t:'시나리오 실패',p:`「${c.n}」 목표(${c.goal})를 기한 안에 달성하지 못했습니다. 현재 자기자본 ${won(s.cap)}.`,o:[['자유 경영으로 계속',()=>{}],['다시 도전',()=>startScreen(true)]]});return true}
+  return false}
+
+// ---------- 사업 포트폴리오 화면 ----------
+const TABS=[['bond','채권·금'],['re','부동산'],['ov','해외'],['fund','펀드·ETF'],['star','인재'],['bank','은행']];
+let bizTab='bond';
+const thead=a=>`<thead><tr>${a.map(x=>`<th>${x}</th>`).join('')}</tr></thead>`;
+const td=(l,x)=>`<td data-l="${l}">${x}</td>`;
+function renderBiz(){const s=S,M=s.mac,Y=yields(M),mk=s.mk||{};let h='';
+  $('bizTabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${bizTab===k}" data-act="tab" data-x="${k}">${l}</button>`).join('');
+  if(bizTab==='bond'){
+    h=`<div class="mkt"><span>기준금리 <b>${M.rate.toFixed(2)}%</b></span><span>미국 금리 <b>${M.usr.toFixed(2)}%</b></span><span>원/달러 <b>${num(Math.round(M.usd))}</b></span><span>현금 여력 <b>${won(buyPow())}</b></span></div>
+    <table class="stk stack">${thead(['상품','금리','지난달','보유액',''])}<tbody>${BONDS.map(b=>{const v=s.bd[b.k]||0,r=mk.bd?mk.bd[b.k]:null;
+      return`<tr>${td('상품',`<b>${b.n}</b><small>${b.d}</small>`)}${td('금리',b.k==='gold'?'-':Y[b.k].toFixed(2)+'%')}${td('지난달',r!=null?`<span class="${tone(r)}">${pct(r)}</span>`:'-')}${td('보유액',v?won(v):'')}<td><button class="b" data-act="bond" data-x="${b.k}">매매</button></td></tr>`}).join('')}</tbody></table>
+    <p class="note">채권 값은 금리가 오르면 내려가고, 만기가 길수록(듀레이션) 더 크게 움직입니다. 직접 산 채권·부동산·해외주식은 자산 배분과 별도로 굴러갑니다.</p>`}
+  else if(bizTab==='re'){
+    h=`<div class="mkt"><span>부동산 지수 <b>${M.re.toFixed(1)}</b></span><span>담보대출 금리 <b>${mortR().toFixed(2)}%</b></span><span>현금 여력 <b>${won(buyPow())}</b></span>${s.re.length?`<span>순자산(시세−대출) <b>${won(reEq())}</b></span>`:''}</div>`+
+    (s.re.length?`<h3>보유 부동산</h3><table class="stk stack">${thead(['건물','시세','대출','매입가 대비',''])}<tbody>${s.re.map(r=>`<tr>${td('건물',`<b>${esc(r.n)}</b>`)}${td('시세',won(r.v))}${td('대출',r.debt?won(r.debt):'없음')}${td('매입가 대비',`<span class="${tone(r.v-r.c0)}">${pct(r.v/r.c0-1)}</span>`)}<td><button class="b" data-act="resell" data-x="${r.id}">매각</button></td></tr>`).join('')}</tbody></table>`:'')+
+    `<h3>매물</h3><table class="stk stack">${thead(['매물','시세','임대수익률',''])}<tbody>${PROPS.map(P=>`<tr>${td('매물',`<b>${P.n}</b><small>${P.d}</small>`)}${td('시세',won(rePrice(P)))}${td('임대수익률','연 '+(P.y*100).toFixed(1)+'%')}<td><button class="b" data-act="rebuy" data-x="${P.k}">매입</button></td></tr>`).join('')}</tbody></table>
+    <p class="note">취득세 4%, 매각 비용 2%. 대출(LTV)을 끼면 적은 돈으로 살 수 있지만 이자를 내야 하고, 시세가 떨어져 대출이 시세의 85%를 넘으면 경매로 넘어갑니다. 상장 리츠 2종목은 개별 종목에서 살 수 있습니다.</p>`}
+  else if(bizTab==='ov'){
+    const rr=k=>mk.us!=null?(k==='us'?(1+mk.us)*(1+mk.fx)-1:(1+mk.jp)*(1+mk.jfx)-1):null;
+    h=`<div class="mkt"><span>미국 지수 <b>${M.us.toFixed(0)}</b></span><span>일본 지수 <b>${M.jp.toFixed(0)}</b></span><span>원/달러 <b>${num(Math.round(M.usd))}</b></span><span>원/100엔 <b>${num(Math.round(M.jpy))}</b></span></div>
+    <h3>해외 주식 직접 투자</h3><table class="stk stack">${thead(['시장','지난달(원화)','보유액','환헤지',''])}<tbody>${['us','jp'].map(k=>{const r=rr(k);
+      return`<tr>${td('시장',`<b>${k==='us'?'미국 주식':'일본 주식'}</b><small>${k==='us'?'미국':'일본'} 대표 지수에 투자</small>`)}${td('지난달',r!=null?`<span class="${tone(r)}">${pct(r)}</span>`:'-')}${td('보유액',s.ov[k]?won(s.ov[k]):'')}${td('환헤지',`<button class="b" data-act="hedge" data-x="${k}" aria-pressed="${!!s.hedge[k]}">${s.hedge[k]?'헤지 중':'헤지 안 함'}</button>`)}<td><button class="b" data-act="ov" data-x="${k}">매매</button></td></tr>`}).join('')}</tbody></table>
+    <p class="note">환헤지를 하면 환율 변동이 사라지는 대신 두 나라 금리 차이만큼 비용(마이너스면 이익)이 듭니다. 지금 미국 연 ${(M.usr-M.rate).toFixed(2)}%, 일본 연 ${(JPR-M.rate).toFixed(2)}%.</p>
+    <h3>해외 법인</h3>`+(s.stage<3?'<p class="note">증권사가 되면 뉴욕·도쿄에 법인을 세울 수 있습니다. 현지에서 번 돈은 환율에 따라 원화 가치가 달라집니다.</p>':
+    `<table class="stk stack">${thead(['법인','규모','월 손익(추정)',''])}<tbody>${Object.entries(SUBS).map(([k,U])=>{const L=s.sub[k],fr=M[U.fx]/U.f0,c=subCost(k);
+      return`<tr>${td('법인',`<b>${U.n}</b><small>${U.c}</small>`)}${td('규모',L?L+' / 5단계':'미설립')}${td('월 손익',L?sgn(L*U.R*fr*(s.rep/80)*D().inc-L*U.C*fr):'')}<td><button class="b" data-act="sub" data-x="${k}" ${L>=5||s.cap<c*1.2?'disabled':''}>${L?'확장':'설립'} · ${won(c)}</button></td></tr>`}).join('')}</tbody></table>`)}
+  else if(bizTab==='fund'){
+    if(s.stage<1)h='<p class="note">투자자문사를 세우면 사모펀드를, 자산운용사가 되면 공모펀드·ETF·리츠를 출시할 수 있습니다.</p>';
+    else{const L=s.funds;
+      h=`<div class="mkt"><span>상품 <b>${L.length} / ${fundCap()}</b></span><span>펀드·ETF 설정액 <b>${won(L.reduce((a,f)=>a+(f.status==='운용'?f.aum:0),0))}</b></span><span>지난달 보수 <b>${won(s.pl['펀드·ETF 보수']||0)}</b></span></div>
+      <div class="btns">${Object.entries(KINDS).map(([k,K])=>`<button class="b${k==='공모'?' pri':''}" data-act="fnew" data-x="${k}" ${s.stage<K.min||L.length>=fundCap()?'disabled':''}>${K.lab}${s.stage>=K.min?' · '+won(K.cost[s.stage]):` (${ST[K.min].name}부터)`}</button>`).join('')}</div>`+
+      (L.length?`<table class="stk stack">${thead(['상품','상태','설정액','수익률','보수','매니저',''])}<tbody>${L.map(f=>{const st=starOf(f.mgr),r1=f.h.length>12?f.nav/f.h[f.h.length-13]-1:f.h.length>1?f.nav/f.h[0]-1:null;
+        return`<tr>${td('상품',`<b>${esc(f.n)}</b><small>${f.kind} · ${STR(f.st).n}${f.kind!=='ETF'?' · '+STYLES[f.style]:''}</small>`)}${td('상태',f.status==='모집'?`<span class="tag">모집 ${f.rm}개월 남음</span>${won(f.got)} / ${won(f.tgt)}`:spark(f.h))}${td('설정액',f.status==='운용'?won(f.aum):'')}${td('수익률',r1!=null?`<span class="${tone(r1)}">${pct(r1)}</span><small>${f.h.length>12?'1년':'설정 후'}</small>`:'-')}${td('보수',(f.fee*100).toFixed(2)+'%')}${td('매니저',st?esc(st.n):'-')}<td><button class="b" data-act="fund" data-x="${f.id}">관리</button></td></tr>`}).join('')}</tbody></table>`:
+      '<p class="note">아직 출시한 상품이 없습니다. 최근 수익률이 좋은 "뜨는" 전략일수록 돈이 잘 모이고, 보수가 낮을수록 유입이 늘어납니다.</p>')}}
+  else if(bizTab==='star'){
+    if(s.stage<1)h='<p class="note">투자자문사를 세우면 이름과 실력을 가진 스타 매니저를 영입할 수 있습니다.</p>';
+    else{if(!s.cand.length)s.cand=[mkStar(),mkStar(),mkStar()];
+      h=`<div class="mkt"><span>스타 매니저 <b>${s.stars.length} / ${starCap()}</b></span><span>월 연봉 합계 <b>${won(s.stars.reduce((a,x)=>a+x.sal,0))}</b></span><span>회사 운용 기여 <b>연 +${(starAlpha()*1200).toFixed(1)}%</b></span></div>`+
+      (s.stars.length?`<h3>우리 매니저</h3><table class="stk stack">${thead(['이름','실력','월 연봉','충성도','담당',''])}<tbody>${s.stars.map(x=>`<tr>${td('이름',`<b>${esc(x.n)}</b><small>${x.age}세 · ${x.sp} 전문</small>`)}${td('실력',skBar(x.sk))}${td('월 연봉',won(x.sal))}${td('충성도',`<span class="${x.loy<30?'dn':''}">${Math.round(x.loy)}</span>`)}${td('담당',x.fund?esc((s.funds.find(f=>f.id===x.fund)||{}).n||''):'회사 운용')}<td><button class="b" data-act="star" data-x="${x.id}">관리</button></td></tr>`).join('')}</tbody></table>`:'')+
+      `<h3>영입 후보</h3><table class="stk stack">${thead(['이름','실력','요구 연봉(월)',''])}<tbody>${s.cand.map((x,i)=>`<tr>${td('이름',`<b>${esc(x.n)}</b><small>${x.age}세 · ${x.sp} 전문</small>`)}${td('실력',skBar(x.sk))}${td('요구 연봉',won(x.sal))}<td><button class="b" data-act="hire" data-x="${i}" ${s.stars.length>=starCap()||s.cap<x.sal*12?'disabled':''}>영입 · 계약금 ${won(x.sal*6)}</button></td></tr>`).join('')}</tbody></table>
+      <div class="btns"><button class="b" data-act="hh">헤드헌터 새로 찾기 · ${won(fairSal(5))}</button></div>
+      <p class="note">실력이 높을수록 연봉이 가파르게 비쌉니다. 펀드에 배정하면 그 펀드의 초과수익을 내고(전문 분야가 맞으면 더 잘함), 배정하지 않으면 회사 자산 운용을 돕습니다. 연봉이 시세보다 낮으면 충성도가 떨어져 경쟁사로 떠날 수 있습니다. 매년 실력이 자랍니다.</p>`}}
+  else if(bizTab==='bank'){
+    if(!s.bank){const ok=s.stage>=3&&s.cap>=BANK.cap&&s.rep>=BANK.rep;
+      h=`<p>예금을 받아 대출을 내주고 이자 차이(예대마진)로 버는 인터넷전문은행 「${esc(s.name)}뱅크」를 세웁니다.</p>
+      <div class="req"><div class="lab"><span>증권사 이상</span><b>${s.stage>=3?'충족':'미충족'}</b></div><div class="lab"><span>자기자본 ${won(BANK.cap)} 이상</span><b>${Math.min(100,Math.floor(s.cap/BANK.cap*100))}%</b></div><div class="lab"><span>평판 ${BANK.rep} 이상</span><b>${Math.round(s.rep)}</b></div></div>
+      <button class="b pri" data-act="bankopen" ${ok?'':'disabled'}>은행 인가 신청 · ${won(BANK.cost)}</button>`}
+    else{const b=s.bank,dr=M.rate+b.off,lr=M.rate+[1.5,2.5,4][b.pol];
+      h=`<h3>${esc(s.name)}뱅크</h3><div class="mkt"><span>예금 <b>${won(b.dep)}</b></span><span>대출 <b>${won(b.loan)}</b></span><span>예금 금리 <b>${dr.toFixed(2)}%</b></span><span>대출 금리 <b>${lr.toFixed(2)}%</b></span><span>연체율 <b>${(b.npl*100).toFixed(2)}%</b></span><span>지난달 순이익 ${sgn(b.last||0)}</span></div>
+      <div class="grp"><div class="gl"><b>예금 금리</b><small>기준금리 ${M.rate.toFixed(2)}%에 가산 — 높을수록 예금이 빨리 늘지만 이자 비용 ↑</small></div><div class="btns">${[-.5,0,.5,1].map(v=>`<button class="b" data-act="boff" data-x="${v}" aria-pressed="${b.off===v}">${v>0?'+':''}${v.toFixed(1)}%p</button>`).join('')}</div></div>
+      <div class="grp"><div class="gl"><b>대출 정책</b><small>공격적일수록 대출이 늘고 금리도 높지만 연체가 커집니다</small></div><div class="btns">${['보수적','중립','공격적'].map((v,i)=>`<button class="b" data-act="bpol" data-x="${i}" aria-pressed="${b.pol===i}">${v}</button>`).join('')}</div></div>
+      <p class="note">대출은 자기자본의 10배까지만 할 수 있습니다(자본 규제). 평판이 40 아래로 떨어지면 뱅크런이 일어날 수 있고, 경기가 나빠지거나 금융위기가 오면 연체가 급증합니다.</p>`}}
+  $('bizB').innerHTML=h}
+
+// ---------- 사업 포트폴리오 동작 ----------
+function bondDlg(k){const b=BONDS.find(x=>x.k===k),v=S.bd[k]||0,bp=buyPow(),g=[];
+  if(bp>=1e6)g.push(['매수',`현금 여력 ${won(bp)} · 거래비용 0.05%`,[['10%',()=>tradeBond(k,bp*.1)],['30%',()=>tradeBond(k,bp*.3)],['최대',()=>tradeBond(k,bp)]]]);
+  if(v)g.push(['매도',`보유 ${won(v)}`,[['절반',()=>tradeBond(k,-v/2)],['전량',()=>tradeBond(k,-v)]]]);
+  modal({t:b.n,p:`${esc(b.d)}<br>${k==='gold'?'금 가격 지수 '+S.mac.gold.toFixed(1):'현재 금리 연 '+yields(S.mac)[k].toFixed(2)+'% · 듀레이션 '+b.dur+'년'}`,g,o:[['닫기',()=>{}]]})}
+function tradeBond(k,amt){const b=BONDS.find(x=>x.k===k);S.bd[k]=Math.max(0,(S.bd[k]||0)+amt);if(S.bd[k]<1)delete S.bd[k];S.cap-=Math.abs(amt)*.0005;sfx('coin');news(`${b.n} ${won(Math.abs(amt))} ${amt>0?'매수':'매도'}`,0)}
+function reBuyDlg(k){const P=PROPS.find(p=>p.k===k),pr=rePrice(P),bp=buyPow();
+  const opts=[0,.4,.6].map(l=>[l,pr*(1-l)+pr*.04]).filter(([,c])=>c<=bp);
+  modal({t:`${P.n} 매입`,p:`${esc(P.d)}<br>시세 <b>${won(pr)}</b> · 임대수익률 연 ${(P.y*100).toFixed(1)}% · 담보대출 금리 ${mortR().toFixed(2)}%<br>현금 여력 ${won(bp)}`,
+    g:[['매입 방식',opts.length?'필요 현금 (취득세 포함)':'현금이 부족합니다.',opts.map(([l,c])=>[`${l?'대출 '+l*100+'%':'전액 현금'} · ${won(c)}`,()=>buyProp(k,l)])]],o:[['닫기',()=>{}]]})}
+function buyProp(k,l){const P=PROPS.find(p=>p.k===k),pr=rePrice(P),n=S.re.filter(r=>r.k===k).length+1;
+  S.cap-=pr*.04;S.re.push({id:uid(),k,n:`${P.n} ${n}호`,v:pr,c0:pr,debt:pr*l});sfx('coin');news(`${P.n} 매입 (${won(pr)}${l?', 대출 '+l*100+'%':''})`,1)}
+function sellProp(id){const r=S.re.find(x=>x.id===id);if(!r)return;S.cap-=r.v*.02;S.re=S.re.filter(x=>x!==r);sfx('coin');news(`${r.n} 매각 — 매입가 대비 ${pct(r.v/r.c0-1)}`,r.v>=r.c0?1:-1)}
+function ovDlg(k){const v=S.ov[k],bp=buyPow(),g=[];
+  if(bp>=1e6)g.push(['매수',`현금 여력 ${won(bp)} · 환전·거래비용 0.1%`,[['10%',()=>tradeOv(k,bp*.1)],['30%',()=>tradeOv(k,bp*.3)],['최대',()=>tradeOv(k,bp)]]]);
+  if(v)g.push(['매도',`보유 ${won(v)}`,[['절반',()=>tradeOv(k,-v/2)],['전량',()=>tradeOv(k,-v)]]]);
+  modal({t:k==='us'?'미국 주식':'일본 주식',p:`${k==='us'?'미국':'일본'} 대표 지수에 투자합니다. 원화 수익률 = 현지 주가 변화 × 환율 변화${S.hedge[k]?' (지금은 환헤지 중이라 환율 영향 없음)':''}`,g,o:[['닫기',()=>{}]]})}
+function tradeOv(k,amt){S.ov[k]=Math.max(0,S.ov[k]+amt);if(S.ov[k]<1)S.ov[k]=0;S.cap-=Math.abs(amt)*.001;sfx('coin');news(`${k==='us'?'미국':'일본'} 주식 ${won(Math.abs(amt))} ${amt>0?'매수':'매도'}`,0)}
+function openSub(k){const c=subCost(k),U=SUBS[k];if(S.stage<3||S.sub[k]>=5||S.cap<c*1.2)return;
+  S.cap-=c;S.sub[k]++;S.rep=clamp(S.rep+(S.sub[k]===1?2:1),0,100);sfx('fanfare');news(S.sub[k]===1?`${U.c}에 ${U.n} 설립!`:`${U.n} 규모 확장 (${S.sub[k]}단계)`,1)}
+function fundNewDlg(kind){const K=KINDS[kind],s=S,cost=K.cost[s.stage];
+  const sts=STRATS.filter(x=>kind==='리츠'?x.k==='re':kind==='ETF'?true:!x.etf),free=s.stars.filter(x=>!x.fund);
+  const rad=(nm,arr,lab)=>`<fieldset><legend>${lab}</legend>${arr.map((v,i)=>`<label class="opt"><input type="radio" name="${nm}" value="${i}"${i===1?' checked':''}>${v}</label>`).join('')}</fieldset>`;
+  modal({t:K.lab,p:`설정 비용 ${won(cost)} · `+(kind==='ETF'?`기관 시드 ${won(K.seed[s.stage])}로 바로 상장하고, 이후 시장 인기와 보수에 따라 자금이 들어옵니다.`:`${K.raise}개월 동안 투자자를 모집하고, 목표의 30%를 못 채우면 설정이 취소됩니다.`),
+    extra:`<div class="form"><label>전략<select id="fSt">${sts.map(x=>`<option value="${x.k}">${x.n} (최근 6개월 ${pct(hot(x.k))})</option>`).join('')}</select></label>`+
+      rad('fFee',K.fee.map((v,i)=>`${FEEL[i]} 연 ${v}%`),'보수')+(K.tgt?rad('fTgt',K.tgt[s.stage].map(won),'목표 모집액'):'')+
+      (kind!=='ETF'?rad('fSty',STYLES,'운용 스타일')+`<label>담당 매니저<select id="fMgr"><option value="">없음 (회사 운용역 공동 운용)</option>${free.map(x=>`<option value="${x.id}">${esc(x.n)} · 실력 ${x.sk} · ${x.sp} 전문</option>`).join('')}</select></label>`:'')+
+      `<label>상품 이름 (비우면 자동)<input type="text" id="fNm" maxlength="20" autocomplete="off"></label></div>`,
+    o:[[kind==='ETF'?'상장하기':'출시하기',()=>launchFund(kind)],['취소',()=>{}]]})}
+function launchFund(kind){const K=KINDS[kind],s=S,q=n=>document.querySelector(`input[name=${n}]:checked`);
+  const st=$('fSt').value,fl=+(q('fFee')?.value??1),ti=+(q('fTgt')?.value??1),sty=+(q('fSty')?.value??1),mg=$('fMgr')?.value||null;
+  const nm=($('fNm').value||'').trim().slice(0,20)||`${s.name} ${STR(st).n} ${kind==='ETF'?'ETF':kind==='리츠'?'리츠':kind==='사모'?'사모펀드':'펀드'}`;
+  const cost=K.cost[s.stage];if(s.cap<cost*1.5){news('자기자본이 부족해 상품을 출시하지 못했습니다',-1);return}
+  s.cap-=cost;
+  const f={id:uid(),n:nm,kind,st,fee:K.fee[fl]/100,fl,style:kind==='ETF'?1:sty,nav:kind==='ETF'?10000:1000,mgr:null,age:0,ex:0,boost:0};f.h=[f.nav];
+  if(kind==='ETF'){f.status='운용';f.aum=K.seed[s.stage];flag('etf1');news(`${nm} 상장! 시드 ${won(f.aum)}`,1)}
+  else{f.status='모집';f.tgt=K.tgt[s.stage][ti];f.got=0;f.rm=K.raise;f.aum=0;news(`${nm} 출시 — ${K.raise}개월간 ${won(f.tgt)} 모집 시작`,0)}
+  s.funds.push(f);const x=starOf(mg);if(x)assign(f,x);sfx('coin')}
+function assign(f,x){const old=starOf(f.mgr);if(old)old.fund=null;
+  if(x){if(x.fund){const of=S.funds.find(y=>y.id===x.fund);if(of)of.mgr=null}x.fund=f.id;f.mgr=x.id;news(`${x.n} 매니저, ${f.n} 담당`,0)}else f.mgr=null}
+function fundDlg(id){const f=S.funds.find(x=>x.id===id);if(!f)return;const K=KINDS[f.kind],star=starOf(f.mgr),free=S.stars.filter(x=>!x.fund),g=[];
+  if(f.kind!=='ETF'){
+    g.push(['담당 매니저',star?`${star.n} (실력 ${star.sk} · ${star.sp} 전문)`:(S.stars.length?'없음 — 회사 운용역이 공동 운용':'인재 탭에서 스타 매니저를 영입하세요'),[...free.map(x=>[`${x.n} · ${x.sk} · ${x.sp}`,()=>assign(f,x)]),...(star?[['배정 해제',()=>assign(f,null)]]:[])]]);
+    g.push(['운용 스타일',`지금 ${STYLES[f.style]} — 공격적일수록 시장보다 크게 움직이고 성과 편차가 커집니다`,STYLES.map((v,i)=>[v,()=>{f.style=i;news(`${f.n} 운용 스타일 → ${v}`,0)}])])}
+  g.push(['보수',`지금 연 ${(f.fee*100).toFixed(2)}% — 낮추면 자금이 더 들어오고, 올리면 수입이 늘지만 유입이 줄어듭니다`,K.fee.map((v,i)=>[`${FEEL[i]} ${v}%`,()=>{f.fee=v/100;f.fl=i;news(`${f.n} 보수 연 ${v}%로 변경`,0)}])]);
+  if(f.status==='운용'){const mc=Math.max(1e8,f.aum*.002);
+    g.push(['마케팅',`${won(mc)}로 3개월간 자금 유입 강화${f.boost?` (진행 중 ${f.boost}개월)`:''}`,[['캠페인 집행',()=>{S.cap-=mc;f.boost=3;news(`${f.n} 마케팅 캠페인 시작`,0)}]]]);
+    g.push(['청산','상품을 정리하고 투자자에게 돈을 돌려줍니다'+(f.age<12?' (1년 안에 청산하면 평판 −2)':''),[['청산하기',()=>{if(f.age<12)S.rep=clamp(S.rep-2,0,100);if(star)star.fund=null;S.funds=S.funds.filter(x=>x!==f);news(`${f.n} 청산`,0)}]]])}
+  const r1=f.h.length>12?f.nav/f.h[f.h.length-13]-1:null;
+  modal({t:f.n,p:`${f.kind} · ${STR(f.st).n} · `+(f.status==='모집'?`모집 중 (${f.rm}개월 남음, ${won(f.got)} / 목표 ${won(f.tgt)})`:`설정액 ${won(f.aum)} · 기준가 ${num(+f.nav.toFixed(2))}`)+(r1!=null?` · 1년 ${pct(r1)}`:''),
+    extra:f.h.length>1?`<svg class="dlgSpark" viewBox="0 0 300 80" preserveAspectRatio="none">${spark(f.h,300,80).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`:'',g,o:[['닫기',()=>{}]]})}
+function starDlg(id){const x=starOf(id);if(!x)return;const yr=Math.floor(S.t/12);
+  modal({t:x.n,p:`${x.age}세 · ${x.sp} 전문 · 실력 ${x.sk} · 충성도 ${Math.round(x.loy)}<br>월 연봉 ${won(x.sal)} (시장 시세 ${won(fairSal(x.sk))})`,
+    g:[['연봉 인상','15% 올리면 충성도가 크게 오릅니다',[['15% 인상',()=>{x.sal=Math.round(x.sal*1.15);x.loy=clamp(x.loy+20,0,100);news(`${x.n} 연봉 인상`,0)}]]],
+       ['교육 지원',x.tr===yr?'올해는 이미 연수를 다녀왔습니다.':`${won(x.sal*3)}으로 해외 연수 — 실력 +0.4`,x.tr===yr?[]:[['연수 보내기',()=>{S.cap-=x.sal*3;x.sk=+Math.min(10,x.sk+.4).toFixed(1);x.tr=yr;x.loy=clamp(x.loy+5,0,100);news(`${x.n} 해외 연수, 실력 ${x.sk}`,1)}]]],
+       ['계약 종료',`퇴직금 ${won(x.sal*6)}`,[['내보내기',()=>{S.cap-=x.sal*6;retire(x);news(`${x.n} 매니저와 계약 종료`,0)}]]]],o:[['닫기',()=>{}]]})}
+function openBank(){const s=S;if(s.bank||s.stage<3||s.cap<BANK.cap||s.rep<BANK.rep)return;
+  s.cap-=BANK.cost;s.bank={dep:1e12,loan:0,off:0,pol:1,npl:0,last:0};s.rep=clamp(s.rep+2,0,100);sfx('fanfare');news(`${s.name}뱅크 출범! 인터넷전문은행 인가 획득`,1)}
+$('cBiz').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||!S||S.over)return;const a=b.dataset.act,x=b.dataset.x;
+  if(a==='tab'){bizTab=x;renderBiz();return}
+  sfx('click');
+  const now={hedge:()=>{S.hedge[x]=!S.hedge[x]},sub:()=>openSub(x),hire:()=>{const c=S.cand[+x];if(!c||S.stars.length>=starCap())return;S.cap-=c.sal*6;S.stars.push(c);S.cand.splice(+x,1);news(`${c.n} 매니저 영입 (실력 ${c.sk}, ${c.sp} 전문)`,1)},
+    hh:()=>{S.cap-=fairSal(5);S.cand=[mkStar(),mkStar(),mkStar()]},bankopen:openBank,boff:()=>{S.bank.off=+x},bpol:()=>{S.bank.pol=+x}};
+  if(now[a]){now[a]();render();save();return}
+  ({bond:()=>bondDlg(x),rebuy:()=>reBuyDlg(x),resell:()=>{const r=S.re.find(y=>y.id===x);if(r)modal({t:`${r.n} 매각`,p:`시세 ${won(r.v)}, 대출 ${won(r.debt)} · 매각 비용 2%`,o:[['매각한다',()=>sellProp(x)],['취소',()=>{}]]})},
+    report:()=>S.lastRep?showRep(S.lastRep):modal({t:'결산 보고서',p:'한 해가 끝나면(12월 말) 그해의 손익과 주요 사건을 정리한 결산 보고서가 만들어집니다.',o:[['확인',()=>{}]]}),
+    ov:()=>ovDlg(x),fnew:()=>fundNewDlg(x),fund:()=>fundDlg(x),star:()=>starDlg(x)})[a]?.()});
+function normalize(s){const f=fresh(s.name||'새벽',s.diff??1);for(const k in f)if(s[k]===undefined)s[k]=f[k];
+  while(s.stk.length<STOCKS.length){const d=STOCKS[s.stk.length];s.stk.push({p:d.p0,h:[d.p0],r:null})}return s}
+
+// ---------- 진행 ----------
+const modalOpen=()=>!$('modal').hidden;
+function tick(){if(!S||S.over||modalOpen())return;month();render()}
+function setPlay(on){clearInterval(timer);timer=null;if(on&&S&&!S.over)timer=setInterval(tick,SPEEDS[spd]);$('play').textContent=timer?'❚❚ 멈춤':'▶ 진행'}
+$('play').onclick=()=>setPlay(!timer);
+$('step').onclick=()=>{setPlay(false);sfx('tick');tick()};
+$('sndS').onclick=()=>{setSnd('sfx',!AU.on.sfx);sfx('click')};$('sndM').onclick=()=>setSnd('bgm',!AU.on.bgm);sndUI();
+document.querySelectorAll('.seg button[data-sp]').forEach(b=>b.onclick=()=>{spd=+b.dataset.sp;document.querySelectorAll('.seg button[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(timer)setPlay(true)});
+
+function mkBtn(lab,fn,cls){const b=document.createElement('button');b.className='b'+(cls?' '+cls:'');b.textContent=lab;b.onclick=()=>{$('modal').hidden=true;fn();if(S){render();save()}};return b}
+function modal({top='',t,p,extra='',o,g}){
+  $('mTop').innerHTML=top;$('mT').textContent=t;$('mP').innerHTML=p;$('mExtra').innerHTML=extra;
+  if(g)for(const[lab,note,items]of g){const w=document.createElement('div');w.className='grp';
+    w.innerHTML=`<div class="gl"><b>${esc(lab)}</b><small>${note}</small></div>`;
+    if(items.length){const r=document.createElement('div');r.className='btns';items.forEach(([l,f])=>r.appendChild(mkBtn(l,f)));w.appendChild(r)}
+    $('mExtra').appendChild(w)}
+  const bs=$('mBtns');bs.innerHTML='';
+  o.forEach(([lab,fn],i)=>bs.appendChild(mkBtn(lab,fn,i||g?'':'pri')));
+  $('modal').hidden=false;($('mExtra').querySelector('button')||bs.firstChild).focus();
+}
+function choice(c){sfx('alert');modal({t:c.t,p:esc(c.p),o:c.o})}
+function gameOver(t,p){S.over=true;setPlay(false);save();sfx('over');
+  modal({t,p:`${esc(p)}<br>${Math.floor(S.t/12)}년 ${S.t%12}개월 동안 ${ST[S.stage].name}까지 성장했습니다.`,o:[['새 게임',()=>startScreen(true)]]})}
+
+function startScreen(forceNew){
+  let saved=null;if(!forceNew)try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(forceNew){S=null;try{localStorage.removeItem(KEY)}catch(e){}}
+  setTimeout(()=>{
+    const opts=[['새 회사 시작',()=>{const nm=($('nm')?.value||'').trim().slice(0,8)||'새벽',df=+(document.querySelector('input[name=df]:checked')?.value??1),sc=document.querySelector('input[name=sc]:checked')?.value||'';
+      S=fresh(nm,df);
+      if(sc!==''){const c=SCN[+sc];S.scn=+sc;S.y0=c.y0;S.rep=45;c.init(S);S.hist=[{t:0,c:S.cap,st:S.stage}];S.cand=[];
+        news(`시나리오 「${c.n}」 시작 — 목표: ${Math.floor(c.dl/12)}년 안에 ${c.goal}`,0)}
+      else news(`${nm}, 종잣돈 ${won(DIFF[df].cap)}으로 투자 인생 시작 (난이도: ${DIFF[df].n})`,0);
+      city();render();save()}]];
+    if(saved&&saved.hist&&!saved.over)opts.unshift([`이어하기 (${(saved.y0||2027)+Math.floor(saved.t/12)}년 ${saved.t%12+1}월)`,()=>{S=saved;if(!S.stk){S.stk=initStk();S.hold={}}if(!S.rivals){S.rivals=initRivals();S.war=null}if(!S.short){S.short={};S.shortBan=0}normalize(S);city();render()}]);
+    modal({t:'금융제국',p:'종잣돈과 월급으로 시작해 투자자문사 → 자산운용사 → 증권사를 거쳐 금융지주를 세우고, 현무·청룡·백호·주작 네 경쟁사를 자기자본으로 모두 제치면 금융제국의 왕이 됩니다. 자산을 배분하고, 직원을 뽑고, 위기 속 결정을 내리세요.',
+      extra:'<label for="nm" style="font-weight:700">회사 이름</label><input type="text" id="nm" maxlength="8" placeholder="새벽" autocomplete="off">'+
+        `<fieldset class="dfs"><legend>난이도</legend>${DIFF.map((d,i)=>`<label class="df"><input type="radio" name="df" value="${i}"${i===1?' checked':''}><b>${d.n}</b><small>${d.d}</small></label>`).join('')}</fieldset>`+
+        `<fieldset class="dfs"><legend>게임 모드</legend><label class="df"><input type="radio" name="sc" value="" checked><b>자유 경영</b><small>원룸에서 종잣돈으로 시작해 금융제국의 왕을 노립니다</small></label>${SCN.map((c,i)=>`<label class="df"><input type="radio" name="sc" value="${i}"><b>시나리오: ${c.n}</b><small>${c.sub} · ${c.y0}년, ${c.start}에서 시작 · 목표: ${Math.floor(c.dl/12)}년 안에 ${c.goal}</small></label>`).join('')}</fieldset><p class="note" style="margin-top:-8px">시나리오 속 사건과 회사는 모두 가상입니다. 시나리오 모드는 난이도의 종잣돈 설정을 쓰지 않습니다.</p>`,o:opts});
+  },0);
+}
+addEventListener('keydown',e=>{if(e.key==='Enter'&&modalOpen()&&e.target.id==='nm'){$('mBtns').lastChild.click()}});
+S=fresh('새벽');city();render();
+startScreen(false);}
+</script>
+</body>
+</html>
