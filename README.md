@@ -1,3 +1,5 @@
+[한국어](README.md) | [English](README.en.md) | [简体中文](README.zh.md)
+
 # 한국어 웹 미니 게임 모음
 
 설치 없이 브라우저에서 바로 여는 한 파일짜리 웹 게임 네 개입니다. 각 폴더의 `index.html`을 열면 됩니다.
