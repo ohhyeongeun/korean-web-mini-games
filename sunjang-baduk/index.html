@@ -31,36 +31,84 @@ button.p{background:var(--accent);color:#fff;border-color:var(--accent)}
 #msg{min-height:22px;font-size:15px;font-weight:600;text-align:center}
 details{font-size:13px;line-height:1.6;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:10px}
 summary{cursor:pointer;font-weight:600}
+/* Museum view stays optional; the game state is shared across both views. */
+.visually-hidden{position:absolute;clip-path:inset(50%);height:1px;width:1px;white-space:nowrap;overflow:hidden}
+.museum{margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.board-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.board-tools button{min-height:42px;padding:6px 10px;flex:none;font-size:13px}
+.board-tools button[aria-pressed=true]{color:var(--card);background:#674025;border-color:#674025}
+.board-tools #boardViewLabel{font-weight:700;margin-right:3px;font-size:13px}
+.board-tools #cameraTools{display:flex;flex-wrap:wrap;gap:6px}
+.board-tools #cameraTools button{flex:none}
+#boardHint{font-size:12px;line-height:1.5;margin:8px 0 0;opacity:.9}
+#artifactNotes{margin:8px 0 0;border:0;padding:0;font-size:13px}
+#artifactNotes p{margin:.45em 0}
+#artifactNotes a{color:var(--fg);text-decoration:underline;text-underline-offset:3px}
+#artifactNotes .sources{display:flex;flex-wrap:wrap;gap:7px 12px}
+#c{max-width:100%;margin-inline:auto;box-sizing:border-box;touch-action:pan-y pinch-zoom}
+#c[data-view=museum]{background:#131110;cursor:grab}
+#c[data-dragging=true]{cursor:grabbing}
+#c:focus-visible,.board-tools button:focus-visible{outline:3px solid #bf7337;outline-offset:2px}
+@media (max-width:430px){.card > .row:first-child label{flex:1 1 calc((100% - 8px)/2);min-width:0}.card select{width:100%}}
+@media (max-width:390px){main{padding:12px}.board-tools #cameraTools{width:100%}.board-tools button{min-height:44px}}
 </style>
 </head>
 <body>
 <main>
-<h1>순장바둑</h1>
-<p class="sub">19줄 바둑판 · 화점 17곳에 흑 9점·백 8점을 미리 놓고 시작</p>
+<div class="row" style="justify-content:space-between;align-items:center"><h1 data-i18n="title">순장바둑</h1><label style="flex:0 1 auto" for="locale"><span data-i18n="language">언어</span><select id="locale"><option value="ko">한국어</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option></select></label></div>
+<p class="sub" data-i18n="subtitle">19줄 바둑판 · 화점 17곳에 흑 9점·백 8점을 미리 놓고 시작</p>
 <div class="card">
 <div class="row">
-<label>모드<select id="mode"><option value="ai">컴퓨터와 대결</option><option value="local">둘이서 (한 기기)</option><option value="online">온라인 대전</option></select></label>
-<label>내 색<select id="color"><option value="1">흑</option><option value="2">백</option></select></label>
-<label id="ll">난이도<select id="lvl"><option value="0">쉬움</option><option value="1" selected>보통</option><option value="2">어려움 (몬테카를로 2초)</option><option value="3">최강 (몬테카를로 6초)</option><option value="4">Claude 친구 (후보 중 선택)</option></select></label>
-<label>계가<select id="sm"><option value="0">순장식 (집만)</option><option value="1">중국식 (집+돌)</option></select></label>
-<label>덤<select id="km"><option value="0">없음 (순장 기본)</option><option value="4.5">백 4.5집</option></select></label>
+<label><span data-i18n="mode">모드</span><select id="mode"><option value="ai" data-i18n="modeAI">컴퓨터와 대결</option><option value="local" data-i18n="modeLocal">둘이서 (한 기기)</option><option value="online" data-i18n="modeOnline">온라인 대전</option></select></label>
+<label><span data-i18n="myColor">내 색</span><select id="color"><option value="1" data-i18n="black">흑</option><option value="2" data-i18n="white">백</option></select></label>
+<label id="ll"><span data-i18n="difficulty">난이도</span><select id="lvl"><option value="0" data-i18n="easy">쉬움</option><option value="1" selected data-i18n="normal">보통</option><option value="2" data-i18n="hard">어려움 (몬테카를로 2초)</option><option value="3" data-i18n="strongest">최강 (몬테카를로 6초)</option><option value="4" data-i18n="claudeFriend">Claude 친구 (후보 중 선택)</option></select></label>
+<label><span data-i18n="scoring">계가</span><select id="sm"><option value="0" data-i18n="sunjangScore">순장식 (집만)</option><option value="1" data-i18n="chineseScore">중국식 (집+돌)</option></select></label>
+<label><span data-i18n="komi">덤</span><select id="km"><option value="0" data-i18n="noneKomi">없음 (순장 기본)</option><option value="4.5" data-i18n="whiteKomi">백 4.5집</option></select></label>
 </div>
-<div class="row" id="ro" hidden><button id="mk">방 만들기</button><input id="ci" placeholder="방 코드 입력" maxlength="8"><button id="jn">참가</button></div>
-<div id="room"></div>
+<div class="row" id="ro" hidden><button id="mk" data-i18n="createRoom">방 만들기</button><input id="ci" placeholder="방 코드 입력" aria-label="방 코드 입력" data-i18n-placeholder="roomPlaceholder" data-i18n-aria="roomPlaceholder" maxlength="8"><button id="jn" data-i18n="join">참가</button></div>
+<div id="room" aria-live="polite"></div>
 </div>
-<div class="bar"><span>흑 따낸 돌 <b id="cb">0</b></span><span>수 <b id="mv">0</b></span><span>백 따낸 돌 <b id="cw">0</b></span></div>
-<div class="bar" id="ub" hidden><span>상대가 무르기를 요청했습니다</span><span class="row"><button id="ya">수락</button><button id="no">거절</button></span></div>
-<canvas id="c"></canvas>
-<div id="msg"></div>
-<div class="btns"><button id="undo">무르기</button><button id="pass">한 수 쉬기</button><button id="new" class="p">새 게임</button></div>
-<details><summary>규칙 안내</summary>
-<div>• 19줄 판의 화점 17곳(네 귀·네 변·천원) 중 흑 9점(천원 포함)과 백 8점이 미리 놓여 있습니다(순장).<br>
-• 백이 먼저 둡니다. 덤은 기본이 없고, 선택하면 백에게 4.5집을 줄 수 있습니다.<br>
-• 돌을 둘러싸면 따내며, 자충수와 패(같은 모양 반복)는 금지입니다.<br>
-• 순장바둑은 공배를 모두 메우고 끝냅니다. 죽은 돌도 직접 따내야 하고, 양쪽이 연이어 한 수 쉬면 종료됩니다.<br>
-• 계가는 선택할 수 있습니다. 순장식은 경계 돌(단수에 몰리지 않는 돌)만 남기고 나머지를 걷어낸 뒤 빈 점(집)만 세며, 중국식은 집+돌을 합산합니다. 온라인에서는 방장이 정한 계가 방식과 덤을 따릅니다.<br>
-• 온라인 대전: 두 사람 모두 claude.ai에 로그인해 같은 게시 페이지를 열어야 하고, 이 페이지를 공유받은 사람에게 "기여자" 이상 권한이 있어야 수가 전달됩니다. 방장이 방을 만들고 코드를 알려 주면 상대가 코드를 입력해 참가합니다. 무르기는 상대가 수락해야 합니다.</div></details>
+<div class="bar"><span><span data-i18n="blackCaptures">흑 따낸 돌</span> <b id="cb">0</b></span><span><span data-i18n="moves">수</span> <b id="mv">0</b></span><span><span data-i18n="whiteCaptures">백 따낸 돌</span> <b id="cw">0</b></span></div>
+<div class="bar" id="ub" hidden><span data-i18n="undoRequest">상대가 무르기를 요청했습니다</span><span class="row"><button id="ya" data-i18n="accept">수락</button><button id="no" data-i18n="reject">거절</button></span></div>
+<section class="museum" aria-labelledby="boardViewLabel">
+<div class="board-tools">
+<span id="boardViewLabel" data-i18n="view">바둑판 보기</span>
+<button id="museumView" type="button" data-i18n="threeD" aria-pressed="true">유물 3D</button>
+<button id="flatView" type="button" data-i18n="flat" aria-pressed="false">평면 2D</button>
+<span id="cameraTools">
+<button id="orbitLeft" type="button" data-i18n="rotateLeft" data-i18n-title="rotateLeft">왼쪽 회전</button>
+<button id="orbitRight" type="button" data-i18n="rotateRight" data-i18n-title="rotateRight">오른쪽 회전</button>
+<button id="resetView" type="button" data-i18n="resetView">시점 초기화</button>
+<button id="drawerView" type="button" data-i18n="drawers" aria-pressed="true">서랍</button>
+</span>
+</div>
+<p id="boardHint" data-i18n="viewHint">가로로 끌어 돌려 보고, 교차점을 눌러 착수하세요.</p>
+<details id="artifactNotes">
+<summary data-i18n="artifact">목화자단기국 이야기</summary>
+<p data-i18n="artifactNote">쇼소인 소장 목화자단기국의 비율과 상감, 서랍을 참고해 새로 만든 모형입니다. 정확한 복제품은 아니며 제작지는 확정하지 않았습니다.</p>
+<div class="sources">
+<a href="https://shosoin.kunaicho.go.jp/treasures/?id=0000010084" target="_blank" rel="noopener noreferrer" data-i18n="sourceCatalog">쇼소인 유물 목록</a>
+<a href="https://www.cyberoro.com/news/N_news_view.oro?num=517955" target="_blank" rel="noopener noreferrer" data-i18n="sourceCyberoro">사이버오로</a>
+<a href="https://www.joongang.co.kr/article/11674623" target="_blank" rel="noopener noreferrer" data-i18n="sourceJoongang">중앙일보</a>
+<a href="https://www.youtube.com/watch?v=32r8__bOb80" target="_blank" rel="noopener noreferrer" data-i18n="sourceVideo">관련 영상</a>
+</div>
+</details>
+</section>
+<canvas id="c" tabindex="0" role="group" data-i18n-aria="boardAria" aria-label="19줄 순장바둑판" aria-describedby="boardHint keyboardHint"></canvas>
+<p id="keyboardHint" class="visually-hidden" data-i18n="keyboardHint">방향키로 교차점을 이동하고 Enter 또는 스페이스로 착수합니다.</p>
+<output id="pointA11y" class="visually-hidden" aria-live="polite"></output>
+<div id="msg" role="status" aria-live="polite"></div>
+<div class="btns"><button id="undo" data-i18n="undo">무르기</button><button id="pass" data-i18n="pass">한 수 쉬기</button><button id="new" class="p" data-i18n="newGame">새 게임</button></div>
+<details><summary data-i18n="rules">규칙 안내</summary>
+<div>• <span data-i18n="rule1">19줄 판의 화점 17곳(네 귀·네 변·천원) 중 흑 9점(천원 포함)과 백 8점이 미리 놓여 있습니다(순장).</span><br>
+• <span data-i18n="rule2">백이 먼저 둡니다. 덤은 기본이 없고, 선택하면 백에게 4.5집을 줄 수 있습니다.</span><br>
+• <span data-i18n="rule3">돌을 둘러싸면 따내며, 자충수와 패(같은 모양 반복)는 금지입니다.</span><br>
+• <span data-i18n="rule4">순장바둑은 공배를 모두 메우고 끝냅니다. 죽은 돌도 직접 따내야 하고, 양쪽이 연이어 한 수 쉬면 종료됩니다.</span><br>
+• <span data-i18n="rule5">계가는 선택할 수 있습니다. 순장식은 경계 돌(단수에 몰리지 않는 돌)만 남기고 나머지를 걷어낸 뒤 빈 점(집)만 세며, 중국식은 집+돌을 합산합니다. 온라인에서는 방장이 정한 계가 방식과 덤을 따릅니다.</span><br>
+• <span data-i18n="rule6">온라인 대전: 두 사람 모두 claude.ai에 로그인해 같은 게시 페이지를 열어야 하고, 이 페이지를 공유받은 사람에게 "기여자" 이상 권한이 있어야 수가 전달됩니다. 방장이 방을 만들고 코드를 알려 주면 상대가 코드를 입력해 참가합니다. 무르기는 상대가 수락해야 합니다.</span></div></details>
 </main>
+<script src="i18n.js"></script>
+<script src="board3d.js"></script>
 <script>
 const N=19,STARS=[3,6,9,12,15],$=id=>document.getElementById(id);
 const SETUP={1:[[6,3],[12,3],[15,3],[3,9],[9,9],[15,9],[3,15],[6,15],[12,15]],2:[[3,3],[9,3],[3,6],[15,6],[3,12],[15,12],[9,15],[15,15]]};
@@ -68,7 +116,7 @@ const cv=$('c'),ctx=cv.getContext('2d');
 let board,turn,prevKey,curKey,caps,moves,passes,over,last,hover=-1,busy=false,H=[];
 let km=0,netErr='',aiTok=0,sm=0,mode='ai',me=1,level=1,room=null,gen=0,isHost=false,oppHere=false,code='',pending=null;
 const key=b=>b.join('');
-const nm=['','흑','백'];
+const tr=(k,v)=>SunjangI18n.tr(k,v),nm=c=>tr(c===1?'black':'white');
 function snap(){return{k:curKey,p:prevKey,t:turn,c:caps.slice(),m:moves,ps:passes,o:over,l:last,sm:sm,km:km,hc:isHost?me:3-me}}
 function restore(s){board=s.k.split('').map(Number);curKey=s.k;prevKey=s.p;turn=s.t;caps=s.c.slice();moves=s.m;passes=s.ps;over=s.o;last=s.l}
 function init(){
@@ -190,15 +238,15 @@ async function mcSearch(cand,c,lv,tok){
   if(lv===4&&arms.length>1){
     const top=arms.slice(0,4),ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
     try{const sam=window.claude&&await claude.use('sample');
-      if(sam){setMsg('Claude 친구가 고민 중…');
-        const q=`너는 순장바둑(19줄, 덤 없음, 공배를 메우고 끝냄)을 두는 바둑 고수야. 너는 ${c===1?'흑(X)':'백(O)'}이야. 좌표는 열 글자(A~S)+행 숫자(1~19), 행 1이 맨 위. 판(X=흑 O=백 .=빈 점):\n${boardText()}\n후보 수와 몬테카를로 평균 영토 우세(점):\n${top.map((a,k)=>`${k}: ${pt(a.i)} (${(a.v/a.n).toFixed(1)})`).join('\n')}\n가장 좋은 후보 번호를 골라. JSON만 출력: {"pick":번호,"why":"한국어 한 문장"}`;
+      if(sam){setMsg('claudeThinking');
+        const q=`너는 순장바둑(19줄, 덤 없음, 공배를 메우고 끝냄)을 두는 바둑 고수야. 너는 ${c===1?'흑(X)':'백(O)'}이야. 좌표는 열 글자(A~S)+행 숫자(1~19), 행 1이 맨 위. 판(X=흑 O=백 .=빈 점):\n${boardText()}\n후보 수와 몬테카를로 평균 영토 우세(점):\n${top.map((a,k)=>`${k}: ${pt(a.i)} (${(a.v/a.n).toFixed(1)})`).join('\n')}\n가장 좋은 후보 번호를 골라. JSON만 출력: {"pick":번호,"why":"${tr('languageName')} 한 문장"}`;
         const r=await sam.json(q,{modelTier:'complex',cache:false,signal:ctl.signal});
         const k=(r&&r.pick)|0;if(top[k]){pick=top[k].i;why=String(r.why||'')}}
     }catch(e){}
     clearTimeout(tm);
     if(tok!==aiTok||over||mode!=='ai')return}
   finishAI(c,pick);
-  if(why)setMsg('💬 Claude 친구: '+why)}
+  if(why)setMsg('claudeSays',{why})}
 function aiMove(){
   const c=3-me,lv=level;
   if(over||mode!=='ai'||turn!==c){busy=false;return}
@@ -215,17 +263,22 @@ function aiMove(){
   busy=false;commit()}
 function canAct(){return !over&&!busy&&(mode==='local'||(me&&turn===me&&(mode==='ai'||oppHere)))}
 function upd(){$('cb').textContent=caps[1];$('cw').textContent=caps[2];$('mv').textContent=moves}
-function setMsg(t){$('msg').textContent=t}
-function status(){
-  $('room').textContent=mode==='online'&&code?`방 코드 ${code} · ${oppHere?'상대 접속됨':'상대 대기 중'}${netErr?' · ⚠ '+netErr:''}`:'';
+let lastMessage=null;
+function setMsg(k,v={}){lastMessage={k,v};renderMsg()}
+function renderMsg(){if(lastMessage){const {k,v}=lastMessage;$('msg').textContent=tr(k,typeof v==='function'?v():v)}}
+function roomStatus(){
+  $('room').textContent=mode==='online'&&code?tr('roomCode',{code,peer:tr(oppHere?'peerConnected':'peerWaiting'),error:netErr?' · ⚠ '+tr(netErr.k,typeof netErr.v==='function'?netErr.v():netErr.v||{}):''}):'';
+}
+function status(){roomStatus();
   if(over){const s=final(board);let r;
-    if(s[1]===s[2])r='무승부';else if(mode==='local')r=s[1]>s[2]?'흑 승리':'백 승리';else r=s[me]>s[3-me]?'내가 승리 🎉':'상대 승리';
-    setMsg(`종료(${sm?'중국식':'순장식'})! 흑 ${s[1]} : 백 ${s[2]}${km?` (덤 ${km} 포함)`:''} → ${r}`);return}
+    if(s[1]===s[2])r='drawResult';else if(mode==='local')r=s[1]>s[2]?'blackWin':'whiteWin';else r=s[me]>s[3-me]?'youWin':'opponentWin';
+    setMsg('gameOver',()=>({style:tr(sm?'endChinese':'endSunjang'),black:s[1],white:s[2],komi:km?tr('komiIncluded',{km}):'',result:tr(r)}));return}
   if(mode==='online'){
-    if(!me)return setMsg(code?'방장의 응답을 기다리는 중…':'방을 만들거나 코드로 참가하세요.');
-    if(!oppHere)return setMsg('상대를 기다리는 중…')}
-  if(mode==='local')return setMsg(nm[turn]+' 차례');
-  setMsg(turn===me?`내 차례 (${nm[me]})`:(mode==='ai'?'AI 생각 중…':'상대 차례'))}
+    if(!me)return setMsg(code?'hostWait':'createOrJoin');
+    if(!oppHere)return setMsg('waitOpponent')}
+  if(mode==='local')return setMsg('colorTurn',()=>({color:nm(turn)}));
+  if(turn===me)setMsg('yourTurn',()=>({color:nm(me)}));else setMsg(mode==='ai'?'aiThinking':'opponentTurn')}
+window.addEventListener('sunjang:locale',()=>{roomStatus();renderMsg()});
 /* ---- 무르기 ---- */
 function undoIdx(color){
   if(mode==='local')return H.length-2;
@@ -236,9 +289,9 @@ $('undo').onclick=()=>{
   if(busy)return;
   if(mode==='online'){
     if(!room||!me||!oppHere)return;
-    const k=undoIdx(me);if(k<0){setMsg('무를 수 없습니다.');return}
-    rEmit('undoreq',{t:H[k].m}).catch(()=>{});setMsg('상대에게 무르기를 요청했습니다…');return}
-  const k=undoIdx(me);if(k<0){setMsg('무를 수 없습니다.');return}
+    const k=undoIdx(me);if(k<0){setMsg('cannotUndo');return}
+    rEmit('undoreq',{t:H[k].m}).catch(()=>{});setMsg('undoSent');return}
+  const k=undoIdx(me);if(k<0){setMsg('cannotUndo');return}
   applyUndo(H[k].m)};
 $('ya').onclick=()=>{if(!pending||!room)return;const ok=applyUndo(pending.t);rEmit('undoans',{ok,t:pending.t}).catch(()=>{});pending=null;$('ub').hidden=true};
 $('no').onclick=()=>{if(!pending||!room)return;rEmit('undoans',{ok:false,t:pending.t}).catch(()=>{});pending=null;$('ub').hidden=true};
@@ -250,18 +303,18 @@ function recv(d){
   restore(d);
   if(top&&d.m===top.m+1)H.push(d);else if(top&&d.m===top.m&&d.k===top.k)H[H.length-1]=d;else H=[d];
   refresh()}
-function rEmit(t,d){return room.emit(t,d).catch(e=>{const c=e&&e.code;netErr=c==='not_permitted'?'보내기 권한 없음 (기여자 이상 권한 필요)':'통신 오류: '+(c||'알 수 없음');status()})}
+function rEmit(t,d){return room.emit(t,d).catch(e=>{const c=e&&e.code;netErr=c==='not_permitted'?{k:'permission'}:{k:'networkError',v:()=>({code:c||tr('unknown')})};status()})}
 async function openRoom(cd){
   let rm=null;try{rm=window.claude&&await claude.use('room')}catch(e){}
-  if(!rm){setMsg('온라인 기능을 쓸 수 없습니다. claude.ai에 로그인한 상태에서, 공유받은 게시 페이지 링크로 열어 주세요. (미리보기에서는 동작하지 않을 수 있어요)');return false}
+  if(!rm){setMsg('onlineUnavailable');return false}
   const g=++gen;
-  try{room=await rm.join('sj-'+cd)}catch(e){setMsg('방 입장 실패: '+((e&&e.code)||'알 수 없음')+((e&&e.code==='not_permitted')?' (이 계정은 온라인 방을 쓸 수 없어요)':''));return false}
+  try{room=await rm.join('sj-'+cd)}catch(e){setMsg('joinFailed',()=>({code:(e&&e.code)||tr('unknown'),extra:e&&e.code==='not_permitted'?tr('accountDenied'):''}));return false}
   code=cd;oppHere=false;
   const ok=m=>g===gen&&!m.isMe;
   room.on('state',m=>{if(ok(m))recv(m.data)});
   room.on('hello',m=>{if(ok(m)&&isHost)rEmit('state',snap()).catch(()=>{})});
   room.on('undoreq',m=>{if(ok(m)&&m.data){pending=m.data;$('ub').hidden=false}});
-  room.on('undoans',m=>{if(!ok(m)||!m.data)return;if(m.data.ok)applyUndo(m.data.t);else setMsg('상대가 무르기를 거절했습니다.')});
+  room.on('undoans',m=>{if(!ok(m)||!m.data)return;if(m.data.ok)applyUndo(m.data.t);else setMsg('undoDeclined')});
   room.onPeers(ch=>{if(g!==gen)return;netErr='';const was=oppHere;oppHere=ch.peers.length>1;
     if(isHost&&oppHere&&!was)rEmit('state',snap()).catch(()=>{});status()});
   return true}
@@ -270,7 +323,7 @@ $('mk').onclick=async()=>{
   const cd=Math.random().toString(36).slice(2,8);leaveRoom();isHost=true;me=+$('color').value;
   if(!(await openRoom(cd)))return;init()};
 $('jn').onclick=async()=>{
-  const cd=$('ci').value.trim().toLowerCase();if(!/^[a-z0-9]{3,8}$/.test(cd)){setMsg('방 코드를 확인해 주세요.');return}
+  const cd=$('ci').value.trim().toLowerCase();if(!/^[a-z0-9]{3,8}$/.test(cd)){setMsg('invalidCode');return}
   leaveRoom();isHost=false;me=0;
   if(!(await openRoom(cd)))return;init();
   const g=gen,t=setInterval(()=>{if(g!==gen||me||!room){clearInterval(t);return}rEmit('hello',{}).catch(()=>{})},2500);
@@ -285,53 +338,139 @@ $('mode').onchange=applyMode;
 $('color').onchange=()=>{if(mode!=='online')applyMode()};
 $('lvl').onchange=()=>{if(mode==='ai')applyMode()};
 $('km').onchange=()=>{
-  if(mode==='online'&&!isHost){$('km').value=String(km);setMsg('덤은 방장만 바꿀 수 있습니다.');return}
+  if(mode==='online'&&!isHost){$('km').value=String(km);setMsg('hostKomi');return}
   km=+$('km').value;H[H.length-1]=snap();
   if(mode==='online'&&room)rEmit('state',snap());
   refresh()};
 $('sm').onchange=()=>{
-  if(mode==='online'&&!isHost){$('sm').value=sm;setMsg('계가 방식은 방장만 바꿀 수 있습니다.');return}
+  if(mode==='online'&&!isHost){$('sm').value=sm;setMsg('hostScore');return}
   sm=+$('sm').value;H[H.length-1]=snap();
   if(mode==='online'&&room)rEmit('state',snap()).catch(()=>{});
   refresh()};
 $('new').onclick=()=>{
   if(mode==='online'){
-    if(!room){setMsg('방을 먼저 만들거나 참가하세요.');return}
-    if(!isHost){setMsg('새 게임은 방장만 시작할 수 있습니다.');return}
+    if(!room){setMsg('firstJoin');return}
+    if(!isHost){setMsg('hostNew');return}
     init();rEmit('state',snap()).catch(()=>{});return}
   applyMode()};
 $('pass').onclick=()=>{if(!canAct())return;doPass(turn);commit()};
-/* ---- 그리기·입력 ---- */
-function layout(){const w=Math.min(cv.parentElement.clientWidth-32,568),d=devicePixelRatio||1;
-  cv.style.width=w+'px';cv.style.height=w+'px';cv.width=w*d;cv.height=w*d;ctx.setTransform(d,0,0,d,0,0);return w}
+/* Board input and presentation. Game rules and history above are shared. */
+const boardModel=globalThis.Sunjang3D?.create(cv);
+const starPoints=[...SETUP[1],...SETUP[2]];
+const STORE_VIEW='sunjang-baduk.view.v1';
+let view='museum', keyPoint=9*N+9, keysActive=false, drag=null, frame=0, drawerOpen=Boolean(boardModel?.drawerToggle());
+try{if(localStorage.getItem(STORE_VIEW)==='flat')view='flat'}catch{}
+if(!boardModel)view='flat';
+function layout(){
+  const width=Math.max(1,Math.floor(cv.parentElement.getBoundingClientRect().width - (parseFloat(getComputedStyle(cv.parentElement).paddingLeft)||0) - (parseFloat(getComputedStyle(cv.parentElement).paddingRight)||0)));
+  const w=Math.min(width,728),d=Math.min(devicePixelRatio||1,2),size=Math.round(w*d);
+  cv.style.width=w+'px';cv.style.height=w+'px';
+  if(cv.width!==size||cv.height!==size){cv.width=size;cv.height=size}
+  ctx.setTransform(cv.width/w,0,0,cv.height/w,0,0);
+  return w;
+}
 function draw(){
-  const w=layout(),cell=w/(N+1),px=k=>(k+1)*cell;
+  const w=layout();
+  if(!board)return;
+  const point=(keysActive?keyPoint:hover);
+  if(view==='museum'&&boardModel){boardModel.draw({board,last,hover:point,canAct:canAct(),turn,stars:starPoints,focus:keysActive?keyPoint:-1});return}
+  drawFlat(w,point);
+}
+function deferDraw(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;draw()})}
+function drawFlat(w,point){
+  const cell=w/(N+1),px=k=>(k+1)*cell;
   ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--board');ctx.fillRect(0,0,w,w);
   ctx.strokeStyle='#3a2a14';ctx.lineWidth=1;ctx.beginPath();
   for(let k=0;k<N;k++){ctx.moveTo(px(0),px(k));ctx.lineTo(px(N-1),px(k));ctx.moveTo(px(k),px(0));ctx.lineTo(px(k),px(N-1))}
   ctx.stroke();ctx.fillStyle='#3a2a14';
-  STARS.forEach(y=>STARS.forEach(x=>{if(x===3||x===15||y===3||y===15||(x===9&&y===9)){ctx.beginPath();ctx.arc(px(x),px(y),cell*0.12,0,7);ctx.fill()}}));
-  ctx.fillStyle='#3a2a14';ctx.font=Math.max(8,cell*0.36)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  for(let k=0;k<N;k++){ctx.fillText('ABCDEFGHIJKLMNOPQRS'[k],px(k),cell*0.4);ctx.fillText(k+1,cell*0.4,px(k))}
-  const r=cell*0.46;
-  const stone=(x,y,c,a)=>{const cx=px(x),cy=px(y);ctx.globalAlpha=a||1;
-    const g=ctx.createRadialGradient(cx-r*.35,cy-r*.35,r*.1,cx,cy,r);
-    if(c===1){g.addColorStop(0,'#666');g.addColorStop(1,'#050505')}else{g.addColorStop(0,'#fff');g.addColorStop(1,'#cfcfcf')}
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
-    if(c===2){ctx.strokeStyle='#999';ctx.lineWidth=.6;ctx.stroke()}ctx.globalAlpha=1};
-  for(let i=0;i<N*N;i++)if(board[i])stone(i%N,(i/N)|0,board[i]);
-  if(hover>=0&&!board[hover]&&canAct())stone(hover%N,(hover/N)|0,mode==='local'?turn:me,.4);
-  if(last>=0){ctx.strokeStyle='#e33';ctx.lineWidth=2;ctx.beginPath();ctx.arc(px(last%N),px((last/N)|0),r*.45,0,7);ctx.stroke()}}
-function pos(e){const rc=cv.getBoundingClientRect(),cell=rc.width/(N+1);
-  const x=Math.round((e.clientX-rc.left)/cell)-1,y=Math.round((e.clientY-rc.top)/cell)-1;
-  return(x<0||y<0||x>=N||y>=N)?-1:y*N+x}
-cv.addEventListener('mousemove',e=>{hover=pos(e);draw()});
-cv.addEventListener('mouseleave',()=>{hover=-1;draw()});
-cv.addEventListener('click',e=>{
-  if(!canAct())return;const i=pos(e);if(i<0)return;
-  if(!play(i,turn)){setMsg('둘 수 없는 자리입니다 (자충 또는 패).');return}
-  commit()});
-addEventListener('resize',draw);
+  for(const [x,y] of starPoints){ctx.beginPath();ctx.arc(px(x),px(y),cell*.12,0,Math.PI*2);ctx.fill()}
+  ctx.font=Math.max(8,cell*.36)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let k=0;k<N;k++){ctx.fillText(COL[k],px(k),cell*.4);ctx.fillText(k+1,cell*.4,px(k))}
+  const r=cell*.46;
+  function stone(x,y,c,a=1){
+    const cx=px(x),cy=px(y),g=ctx.createRadialGradient(cx-r*.35,cy-r*.35,r*.1,cx,cy,r);
+    ctx.globalAlpha=a;g.addColorStop(0,c===1?'#666':'#fff');g.addColorStop(1,c===1?'#050505':'#cfcfcf');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+    if(c===2){ctx.strokeStyle='#999';ctx.lineWidth=.6;ctx.stroke()}
+    ctx.globalAlpha=1;
+  }
+  for(let i=0;i<N*N;i++)if(board[i])stone(i%N,Math.floor(i/N),board[i]);
+  if(point>=0&&!board[point]&&canAct())stone(point%N,Math.floor(point/N),turn,.45);
+  if(last>=0){ctx.strokeStyle='#e33';ctx.lineWidth=2;ctx.beginPath();ctx.arc(px(last%N),px(Math.floor(last/N)),r*.45,0,Math.PI*2);ctx.stroke()}
+  if(keysActive){ctx.strokeStyle='#0a5674';ctx.lineWidth=2;ctx.strokeRect(px(keyPoint%N)-r,px(Math.floor(keyPoint/N))-r,r*2,r*2)}
+}
+function pos(e){
+  if(view==='museum'&&boardModel)return boardModel.hitTest(e.clientX,e.clientY);
+  const r=cv.getBoundingClientRect();
+  const x=Math.round((e.clientX-r.left)/(r.width/(N+1)))-1,y=Math.round((e.clientY-r.top)/(r.height/(N+1)))-1;
+  return x<0||y<0||x>=N||y>=N?-1:y*N+x;
+}
+function place(i){
+  if(!canAct()||!Number.isInteger(i)||i<0||i>=N*N)return;
+  if(!play(i,turn)){setMsg('illegalMove');return}
+  if(keysActive)announcePoint();
+  commit();
+}
+function announcePoint(){
+  const value=board[keyPoint];
+  $('pointA11y').textContent=tr('positionAria',{point:pt(keyPoint),state:value?nm(value):tr('emptyPoint')});
+}
+function chooseView(next,persist=true){
+  view=boardModel&&next==='museum'?'museum':'flat';
+  cv.dataset.view=view;hover=-1;
+  $('museumView').disabled=!boardModel;
+  $('museumView').setAttribute('aria-pressed',view==='museum');
+  $('flatView').setAttribute('aria-pressed',view==='flat');
+  $('cameraTools').hidden=view!=='museum';
+  if(persist)try{localStorage.setItem(STORE_VIEW,view)}catch{}
+  draw();
+}
+$('museumView').onclick=()=>chooseView('museum');
+$('flatView').onclick=()=>chooseView('flat');
+$('orbitLeft').onclick=()=>{boardModel.orbit(-Math.PI/12,0);draw()};
+$('orbitRight').onclick=()=>{boardModel.orbit(Math.PI/12,0);draw()};
+$('resetView').onclick=()=>{boardModel.reset();draw()};
+$('drawerView').onclick=()=>{drawerOpen=Boolean(boardModel.drawerToggle());$('drawerView').setAttribute('aria-pressed',drawerOpen);draw()};
+cv.addEventListener('focus',()=>{keysActive=true;announcePoint();draw()});
+cv.addEventListener('blur',()=>{keysActive=false;draw()});
+cv.addEventListener('keydown',e=>{
+  const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(!delta&&e.key!=='Enter'&&e.key!==' ')return;
+  e.preventDefault();keysActive=true;
+  if(!delta){if(!e.repeat)place(keyPoint);return}
+  const clamp=k=>Math.max(0,Math.min(N-1,k));
+  keyPoint=clamp(Math.floor(keyPoint/N)+delta[1])*N+clamp(keyPoint%N+delta[0]);
+  announcePoint();draw();
+});
+cv.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  keysActive=false;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,active:false};
+  try{cv.setPointerCapture(e.pointerId)}catch{}
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id){if(e.pointerType==='mouse'){keysActive=false;hover=pos(e);deferDraw()}return}
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7)drag.active=true;
+  if(!drag.active||view!=='museum')return;
+  cv.dataset.dragging='true';hover=-1;
+  boardModel.orbit((e.clientX-drag.lastX)*.009,e.pointerType==='touch'?0:(e.clientY-drag.lastY)*.005);
+  drag.lastX=e.clientX;drag.lastY=e.clientY;deferDraw();
+});
+cv.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dragged=drag.active;drag=null;delete cv.dataset.dragging;
+  if(!dragged)place(pos(e));
+  deferDraw();
+});
+function endDrag(){drag=null;delete cv.dataset.dragging;hover=-1;deferDraw()}
+cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('lostpointercapture',()=>{if(drag)endDrag()});
+cv.addEventListener('pointerleave',()=>{if(!drag){hover=-1;deferDraw()}});
+if(globalThis.ResizeObserver)new ResizeObserver(deferDraw).observe(cv.parentElement);
+else addEventListener('resize',deferDraw);
+window.addEventListener('sunjang:locale',()=>{if(keysActive)announcePoint()});
+chooseView(view,false);
+
 init();
 </script>
 </body>
