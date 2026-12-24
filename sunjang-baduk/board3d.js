@@ -2,7 +2,10 @@
 (function (G) {
   'use strict';
   const N=19, H=10.40, D=10.36, CAMERA=43, TAU=Math.PI*2;
-  const DEFAULT_YAW=-0.56, DEFAULT_TILT=0.98;
+  const DEFAULT_YAW=-0.43, DEFAULT_TILT=0.97;
+  const DRAWER_HALF=3.62, DRAWER_EXIT=5.6, DRAWER_FLOOR=-2.59;
+  const drawerSides=[3,1];
+  const isDrawerSide=side=>drawerSides.includes(side);
   const DEFAULT_STARS=[[3,3],[6,3],[9,3],[12,3],[15,3],[3,6],[15,6],[3,9],[9,9],[15,9],[3,12],[15,12],[3,15],[6,15],[9,15],[12,15],[15,15]];
   const xy=i=>[i%N-9,Math.floor(i/N)-9];
   const clamp=(a,min,max)=>Math.min(max,Math.max(min,a));
@@ -23,7 +26,7 @@
       }
       const points=[];
       for(const x of [-H,H]) for(const z of [-D,D]) for(const t of [-5.42,.48]) points.push(bare([x,z,t]));
-      if(opened) for(const x of [-6.3,6.3]) for(const z of [-D-2.55,D+2.55]) points.push(bare([x,z,-2]));
+      if(opened) for(const side of drawerSides) for(const z of [-DRAWER_HALF,DRAWER_HALF]) for(const t of [DRAWER_FLOOR,-.55]) points.push(bare([(side===1?1:-1)*(H+DRAWER_EXIT),z,t]));
       const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
       const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
       const m=Math.min(w,h)*.060, f=Math.min((w-2*m)/(r-l),(h-2*m)/(b-t));
@@ -81,7 +84,7 @@
     }
     function sidePaint(face){
       const {w,at,side}=face;
-      const isDrawer=side===0||side===2, L=-w, R=w;
+      const isDrawer=isDrawerSide(side), L=-w, R=w;
       const tone=side===2?'#5d3023':side===1?'#45261d':side===3?'#573025':'#683728';
       const border=side===1?'#d1915f94':'#ecbc83a0';
       const poly=(a,c,n=0)=>fill(a.map(p=>at(p[0],p[1],n)),c);
@@ -128,32 +131,83 @@
         stroke([[l+.34,lo+.27],[r-.34,lo+.27]],'#b47d51b0',.03,n+.021);
       }
       if(isDrawer){
-        panel(.006,-w+.55,-6.46,-2.93,-1.05);
-        panel(.006,6.46,w-.55,-2.93,-1.05);
+        const d=DRAWER_HALF;
+        panel(.006,-w+.55,-d-.14,-2.93,-1.05);
+        panel(.006,d+.14,w-.55,-2.93,-1.05);
         if(opened){
-          block(-6.32,6.32,-2.85,-1.12,'#160e0c',.035);
-          for(const s of [-1,1]){
-            const x=s*6.19;
-            fill([at(x,-1.26,.035),at(x,-1.26,2.48),at(x,-2.8,2.48),at(x,-2.8,.035)],'#6f3e2b');
-          }
-          fill([at(-6.19,-2.67,.036),at(6.19,-2.67,.036),at(6.19,-2.67,2.46),at(-6.19,-2.67,2.46)],
-            grad(at(-6,-2.67,.037),at(4,-2.67,2.46),[[0,'#2c1a13'],[.55,'#633526'],[1,'#8d4e32']]));
+          block(-d,d,-2.85,-1.12,'#160e0c',.035);
+          paintTray(face);
+        }else{
+          panel(.055,-d,d,-2.85,-1.12);
+          block(-.62,.62,-2.51,-1.47,'#633526',.095);
+          stroke([[-.37,-1.92],[-.30,-2.24],[0,-2.38],[.30,-2.24],[.37,-1.92]],'#f2c987',.09,.125);
         }
-        const n=opened?2.53:.055;
-        panel(n,-6.32,6.32,-2.85,-1.12);
-        block(-.62,.62,-2.51,-1.47,'#633526',n+.04);
-        stroke([[-.37,-1.92],[-.30,-2.24],[0,-2.38],[.30,-2.24],[.37,-1.92]],'#f2c987',.09,n+.07);
       }else{
         panel(.024,-w+.56,w-.56,-2.94,-1.04);
       }
     }
-    function stone(x,z,color,ghost=false){
-      const p=pt([x,z,.205]);
-      const px=pt([x+.445,z,.205]),pz=pt([x,z+.445,.205]);
+    // Trays follow the side faces in model space, not the screen axes.
+    // Low front lips leave each open bowl visible above the floor.
+    function paintTray(f){
+      const {at}=f, d=DRAWER_HALF, end=DRAWER_EXIT, t=DRAWER_FLOOR, rim=-1.56;
+      fill([at(-d,t,.035),at(d,t,.035),at(d,t,end),at(-d,t,end)],
+        grad(at(-d,t,0),at(d,t,end),[[0,'#42271c'],[.47,'#815238'],[1,'#ad7048']]));
+      const depth=u=>frame.bare(at(u,t,end))[2];
+      // The farther runner is painted first; the nearer rim occludes the floor.
+      const rails=[-d,d].sort((a,b)=>depth(a)-depth(b));
+      const rail=u=>{
+        fill([at(u,t,.035),at(u,t,end),at(u,rim,end),at(u,rim,.035)],'#8b5337');
+        line([at(u,rim,.035),at(u,rim,end)],'#d09461',Math.max(.55,frame.f*.062));
+      };
+      rail(rails[0]);
+      const [x,z]=at(0,t,3.42);
+      paintBowl(x,z,f.side===1?2:1);
+      rail(rails[1]);
+      const front=[[ -d,rim],[d,rim],[d,t-.36],[-d,t-.36]].map(([u,h])=>at(u,h,end+.015));
+      fill(front,'#602e21');line(front,'#d39967',Math.max(.47,frame.f*.047),true);
+      line([at(-d,rim,end),at(d,rim,end)],'#f0b37d',Math.max(.6,frame.f*.064));
+      for(let u=-d+.45;u<d-.42;u+=.58){
+        const mid=(t+rim-.24)/2;
+        fill([[u,mid+.26],[u+.21,mid],[u,mid-.26],[u-.21,mid]].map(([a,b])=>at(a,b,end+.04)),'#bc915e');
+      }
+      line([at(-.46,-2.05,end+.055),at(-.25,-2.29,end+.055),at(.25,-2.29,end+.055),at(.46,-2.05,end+.055)],'#f5d091',Math.max(.8,frame.f*.11));
+    }
+    function paintBowl(x,z,color){
+      const floor=DRAWER_FLOOR+.035, lip=floor+1.37, radius=1.72;
+      fill(ring(x+.07,z+.08,1.78,floor,30),'#1a0f0bbb');
+      const lower=ring(x,z,1.14,floor+.07,40), higher=ring(x,z,radius,lip,40);
+      const sides=lower.map((p,i)=>({a:[p,lower[(i+1)%40],higher[(i+1)%40],higher[i]],i}));
+      const depth=p=>frame.bare(p)[2];
+      sides.sort((a,b)=>depth(a.a[0])+depth(a.a[1])-depth(b.a[0])-depth(b.a[1]));
+      for(const {a,i} of sides){
+        const k=Math.cos(i*TAU/40+.64);
+        const base=color===1?[56,34,27]:[80,47,31];
+        fill(a,'rgb('+base.map((c,j)=>Math.round(c+(16-j*4)*k)).join(',')+')');
+      }
+      line(ring(x,z,1.30,floor+.27,40),'#221711',Math.max(.6,frame.f*.033),true);
+      fill(higher,grad([x-1,z-1,lip],[x+1,z+1,lip],[[0,'#be8c58'],[.45,'#6a412c'],[1,'#2a1914']]));
+      const opening=ring(x,z,1.48,lip+.022,40);
+      fill(opening,grad([x-1,z-1,lip],[x+1,z+1,lip],[[0,'#120c0a'],[.6,'#40271d'],[1,'#63432e']]));
+      line(higher,'#e1b477',Math.max(.58,frame.f*.044),true);
+      line(opening,'#ad794ba9',Math.max(.45,frame.f*.034),true);
+      const pebbles=[];
+      for(let i=0;i<16;i++){
+        const rad=1.14*Math.sqrt((i+.23)/16), theta=i*2.399963+.2*(color===1?1:-1);
+        pebbles.push([x+rad*Math.cos(theta),z+rad*Math.sin(theta),lip-.31+rand(i+246+color*31)*.24]);
+      }
+      pebbles.sort((a,b)=>depth(a)-depth(b));
+      // Clip the contents to the opening so stones cannot appear outside the bowl.
+      g.save();path(opening);g.clip();
+      for(const [px,pz,height] of pebbles)stone(px,pz,color,false,height,.76);
+      g.restore();
+    }
+    function stone(x,z,color,ghost=false,ground=0,scale=1){
+      const p=pt([x,z,ground+.205*scale]);
+      const px=pt([x+.445*scale,z,ground+.205*scale]),pz=pt([x,z+.445*scale,ground+.205*scale]);
       const r=Math.max(2,Math.max(Math.hypot(px[0]-p[0],px[1]-p[1]),Math.hypot(pz[0]-p[0],pz[1]-p[1])));
       g.save();
       if(ghost)g.globalAlpha=.48;
-      else fill(ring(x+.045,z+.066,.464,.014,21),'#130a08a0');
+      else fill(ring(x+.045,z+.066,.464*scale,ground+.014,21),'#130a08a0');
       const t=g.createRadialGradient(p[0]-r*.35,p[1]-r*.40,r*.024,p[0]+r*.08,p[1]+r*.15,r*1.12);
       if(color===1){
         t.addColorStop(0,'#667073');t.addColorStop(.37,'#303436');t.addColorStop(.80,'#111417');t.addColorStop(1,'#06090a');
@@ -161,7 +215,7 @@
         t.addColorStop(0,'#fffff4');t.addColorStop(.54,'#f2e6cf');t.addColorStop(.85,'#cfb99a');t.addColorStop(1,'#928370');
       }
       const a=[];
-      const aTop=ring(x,z,.441,.25,32), aLow=ring(x,z,.468,.084,32);
+      const aTop=ring(x,z,.441*scale,ground+.25*scale,32), aLow=ring(x,z,.468*scale,ground+.084*scale,32);
       for(let i=0;i<aTop.length;i++){
         const topPoint=aTop[i], lowerPoint=aLow[i];
         const k=clamp(.45+.5*Math.sin(i*TAU/aTop.length+yaw),0,1);
@@ -186,17 +240,7 @@
       const cam=[CAMERA*sy*ct,CAMERA*cy*ct,CAMERA*st];
       const all=[face(0),face(1),face(2),face(3)].filter(f=>[cam[1]<-D,cam[0]>H,cam[1]>D,cam[0]<-H][f.side]);
       all.sort((a,b)=>frame.bare(a.at(0,-2))[2]-frame.bare(b.at(0,-2))[2]);
-      if(opened) for(const k of [0,2]) if(!all.some(f=>f.side===k)){
-        const {at}=face(k), n0=.05, n1=2.53;
-        const floor=[at(-6.19,-2.67,n0),at(6.19,-2.67,n0),at(6.19,-2.67,n1),at(-6.19,-2.67,n1)];
-        fill(floor,grad(at(-6,-2.67,n0),at(4,-2.67,n1),[[0,'#352117'],[1,'#804731']]));
-        for(const u of [-6.19,6.19]){
-          fill([at(u,-2.67,n0),at(u,-2.67,n1),at(u,-1.23,n1),at(u,-1.23,n0)],'#8c5237');
-          line([at(u,-1.23,n0),at(u,-1.23,n1)],'#d18255',Math.max(.55,frame.f*.065));
-        }
-        fill([at(-6.32,-2.67,n1),at(6.32,-2.67,n1),at(6.32,-1.17,n1),at(-6.32,-1.17,n1)],'#74402e');
-        line([at(-6.32,-1.17,n1),at(6.32,-1.17,n1)],'#d69d66',Math.max(.49,frame.f*.085));
-      }
+      if(opened)for(const side of drawerSides)if(!all.some(f=>f.side===side))paintTray(face(side));
       all.forEach(sidePaint);
       topPaint();
       const markers=state.stars??DEFAULT_STARS;
