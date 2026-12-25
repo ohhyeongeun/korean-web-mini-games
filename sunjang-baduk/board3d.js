@@ -2,8 +2,9 @@
 (function (G) {
   'use strict';
   const N=19, H=10.40, D=10.36, CAMERA=43, TAU=Math.PI*2;
-  const DEFAULT_YAW=-0.43, DEFAULT_TILT=0.97;
-  const DRAWER_HALF=3.62, DRAWER_EXIT=5.6, DRAWER_FLOOR=-2.59;
+  // Face the drawer-free front so the opened trays extend screen-left/right.
+  const DEFAULT_YAW=0, DEFAULT_TILT=0.97;
+  const DRAWER_HALF=3.62, DRAWER_EXIT=6.8, DRAWER_FLOOR=-2.59, BOWL_OFFSET=4.1;
   const drawerSides=[3,1];
   const isDrawerSide=side=>drawerSides.includes(side);
   const DEFAULT_STARS=[[3,3],[6,3],[9,3],[12,3],[15,3],[3,6],[15,6],[3,9],[9,9],[15,9],[3,12],[15,12],[3,15],[6,15],[9,15],[12,15],[15,15]];
@@ -26,7 +27,10 @@
       }
       const points=[];
       for(const x of [-H,H]) for(const z of [-D,D]) for(const t of [-5.42,.48]) points.push(bare([x,z,t]));
-      if(opened) for(const side of drawerSides) for(const z of [-DRAWER_HALF,DRAWER_HALF]) for(const t of [DRAWER_FLOOR,-.55]) points.push(bare([(side===1?1:-1)*(H+DRAWER_EXIT),z,t]));
+      if(opened) for(const side of drawerSides){
+        const {at}=face(side);
+        for(const u of [-DRAWER_HALF,DRAWER_HALF]) for(const t of [DRAWER_FLOOR-.36,-.55]) points.push(bare(at(u,t,DRAWER_EXIT+.015)));
+      }
       const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
       const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
       const m=Math.min(w,h)*.060, f=Math.min((w-2*m)/(r-l),(h-2*m)/(b-t));
@@ -160,7 +164,7 @@
         line([at(u,rim,.035),at(u,rim,end)],'#d09461',Math.max(.55,frame.f*.062));
       };
       rail(rails[0]);
-      const [x,z]=at(0,t,3.42);
+      const [x,z]=at(0,t,BOWL_OFFSET);
       paintBowl(x,z,f.side===1?2:1);
       rail(rails[1]);
       const front=[[ -d,rim],[d,rim],[d,t-.36],[-d,t-.36]].map(([u,h])=>at(u,h,end+.015));
