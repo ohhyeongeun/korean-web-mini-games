@@ -2,9 +2,10 @@
 (function (G) {
   'use strict';
   const N=19, H=10.40, D=10.36, CAMERA=43, TAU=Math.PI*2;
-  // Face the drawer-free front so the opened trays extend screen-left/right.
-  const DEFAULT_YAW=0, DEFAULT_TILT=0.97;
-  const DRAWER_HALF=3.62, DRAWER_EXIT=6.8, DRAWER_FLOOR=-2.59, BOWL_OFFSET=4.1;
+  // Oblique museum view: black tray at the rear-left, white tray at the front-right.
+  const DEFAULT_YAW=0.45, DEFAULT_TILT=0.78;
+  const DRAWER_HALF=2.18, DRAWER_SHIFT=7.55, DRAWER_EXIT=5.05, DRAWER_FLOOR=-2.59, BOWL_OFFSET=3.12;
+  const drawerCenter=side=>side===1?DRAWER_SHIFT:-DRAWER_SHIFT;
   const drawerSides=[3,1];
   const isDrawerSide=side=>drawerSides.includes(side);
   const DEFAULT_STARS=[[3,3],[6,3],[9,3],[12,3],[15,3],[3,6],[15,6],[3,9],[9,9],[15,9],[3,12],[15,12],[3,15],[6,15],[9,15],[12,15],[15,15]];
@@ -29,7 +30,8 @@
       for(const x of [-H,H]) for(const z of [-D,D]) for(const t of [-5.42,.48]) points.push(bare([x,z,t]));
       if(opened) for(const side of drawerSides){
         const {at}=face(side);
-        for(const u of [-DRAWER_HALF,DRAWER_HALF]) for(const t of [DRAWER_FLOOR-.36,-.55]) points.push(bare(at(u,t,DRAWER_EXIT+.015)));
+        const mid=drawerCenter(side);
+        for(const u of [mid-DRAWER_HALF,mid+DRAWER_HALF]) for(const t of [DRAWER_FLOOR-.36,-.55]) points.push(bare(at(u,t,DRAWER_EXIT+.015)));
       }
       const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
       const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys);
@@ -135,16 +137,16 @@
         stroke([[l+.34,lo+.27],[r-.34,lo+.27]],'#b47d51b0',.03,n+.021);
       }
       if(isDrawer){
-        const d=DRAWER_HALF;
-        panel(.006,-w+.55,-d-.14,-2.93,-1.05);
-        panel(.006,d+.14,w-.55,-2.93,-1.05);
+        const mid=drawerCenter(side), l=mid-DRAWER_HALF, r=mid+DRAWER_HALF;
+        if(l-(-w+.55)>1.1)panel(.006,-w+.55,l-.14,-2.93,-1.05);
+        if(w-.55-r>1.1)panel(.006,r+.14,w-.55,-2.93,-1.05);
         if(opened){
-          block(-d,d,-2.85,-1.12,'#160e0c',.035);
+          block(l,r,-2.85,-1.12,'#160e0c',.035);
           paintTray(face);
         }else{
-          panel(.055,-d,d,-2.85,-1.12);
-          block(-.62,.62,-2.51,-1.47,'#633526',.095);
-          stroke([[-.37,-1.92],[-.30,-2.24],[0,-2.38],[.30,-2.24],[.37,-1.92]],'#f2c987',.09,.125);
+          panel(.055,l,r,-2.85,-1.12);
+          block(mid-.62,mid+.62,-2.51,-1.47,'#633526',.095);
+          stroke([[-.37,-1.92],[-.30,-2.24],[0,-2.38],[.30,-2.24],[.37,-1.92]].map(([u,t])=>[u+mid,t]),'#f2c987',.09,.125);
         }
       }else{
         panel(.024,-w+.56,w-.56,-2.94,-1.04);
@@ -153,7 +155,8 @@
     // Trays follow the side faces in model space, not the screen axes.
     // Low front lips leave each open bowl visible above the floor.
     function paintTray(f){
-      const {at}=f, d=DRAWER_HALF, end=DRAWER_EXIT, t=DRAWER_FLOOR, rim=-1.56;
+      const mid=drawerCenter(f.side), at=(u,h,n=0)=>f.at(mid+u,h,n);
+      const d=DRAWER_HALF, end=DRAWER_EXIT, t=DRAWER_FLOOR, rim=-1.68;
       fill([at(-d,t,.035),at(d,t,.035),at(d,t,end),at(-d,t,end)],
         grad(at(-d,t,0),at(d,t,end),[[0,'#42271c'],[.47,'#815238'],[1,'#ad7048']]));
       const depth=u=>frame.bare(at(u,t,end))[2];
